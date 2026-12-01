@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atlas map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2E4E94}a:hover{color:#1C3470}
+:focus-visible{outline:2px solid #2E4E94;outline-offset:3px}
+.nav-link:hover{color:#F4F5F2 !important}
+.nav-search{transition:border-color .2s ease, background .2s ease}
+.nav-search:hover{border-color:#F4F5F2;background:#1F2529}
+.pin{cursor:pointer}
+.pin .core{stroke:#FFFFFF;stroke-width:2.5}
+.pin.off{display:none}
+.pin-roman .core{fill:#A8693A}.pin-romanesque .core{fill:#5E7E45}.pin-gothic .core{fill:#3A5BA8}
+.pin:hover .core{stroke:#14181B}
+.ring-roman{stroke:#A8693A}.ring-romanesque{stroke:#5E7E45}.ring-gothic{stroke:#3A5BA8}
+.row{background:transparent;color:#14181B;border:0;border-bottom:1px solid #E3E5E1}
+.row:hover{background:#F4F5F2}
+.row.on{background:#14181B;color:#F4F5F2}
+.row .row-sub{color:#5A6268}
+.row.on .row-sub{color:#A9B1B6}
+.dot-roman{background:#A8693A}.dot-romanesque{background:#5E7E45}.dot-gothic{background:#3A5BA8}
+.chip-roman{color:#7A4E22;background:#F3EBDF}.chip-romanesque{color:#3F5730;background:#E7ECE0}.chip-gothic{color:#24407F;background:#E4E9F3}
+.fbtn{background:#FFFFFF;color:#14181B;border:1px solid #DADDD8}
+.fbtn:hover{border-color:#8E979C}
+.fbtn.on{background:#14181B;color:#F4F5F2;border-color:#14181B}
+.ctl:hover{background:#F4F5F2}
+.go:hover{background:#2E4E94 !important}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F1F2EF; color: #14181B; font-family: 'Inter Tight', system-ui, sans-serif; font-size: 16px; line-height: 1.55">
+
+  <section style="background: #14181B; color: #F4F5F2">
+    <div style="border-bottom: 1px solid #2A3136">
+      <nav aria-label="Main" style="max-width: 1280px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px">
+        <div style="display: flex; align-items: center; gap: 32px; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase">
+          <a class="nav-link" href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; color: #8E979C; text-decoration: none">Browse</a>
+          <a href="Map.dc.html" aria-current="page" style="display: inline-flex; align-items: center; gap: 10px; min-height: 40px; color: #F4F5F2; text-decoration: none"><span style="width: 5px; height: 5px; border-radius: 50%; background: #F4F5F2"></span>Map</a>
+          <a class="nav-link" href="Styles.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; color: #8E979C; text-decoration: none">Styles</a>
+        </div>
+        <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 8px; color: #F4F5F2; text-decoration: none">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 26V14A12 12 0 0 1 14 3A12 12 0 0 1 23 14V26"></path><path d="M2 26H26"></path><path d="M10 26V18A4 4 0 0 1 18 18V26"></path></svg>
+          <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 21px; line-height: 1; letter-spacing: 0.34em; padding-left: 0.34em; text-transform: uppercase">Ancient Atlas</span>
+        </a>
+        <div aria-hidden="true"></div>
+      </nav>
+    </div>
+    <div style="max-width: 1280px; margin: 0 auto; padding: 44px clamp(16px, 4vw, 48px) 40px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: clamp(48px, 6vw, 80px); line-height: 0.95; letter-spacing: -0.015em">The atlas, <em style="color: #A9B1B6">on a map.</em></h1>
+      </div>
+      <p style="margin: 0; max-width: 42ch; color: #C4CACD">Every building at its real location. Pick a style to narrow the pins, then select a building to see where it stands.</p>
+    </div>
+  </section>
+
+  <main style="max-width: 1280px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 48px) 80px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <div role="group" aria-label="Filter by style" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+          <button type="button" class="fbtn {{ f.on }}" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; font: inherit; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><span class="dot-{{ f.key }}" style="width: 8px; height: 8px; border-radius: 50%"></span>{{ f.label }}</button>
+        </sc-for>
+      </div>
+      <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: #5A6268">{{ countLabel }}</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+      <aside aria-label="Buildings on the map" style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E1; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; max-height: 780px">
+        <div style="padding: 18px 20px; border-bottom: 1px solid #E3E5E1; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #5A6268">Buildings, oldest first</div>
+        <div style="overflow-y: auto; flex: 1">
+          <sc-for list="{{ results }}" as="r" hint-placeholder-count="12">
+            <button type="button" class="row {{ r.on }}" onClick="{{ r.pick }}" style="width: 100%; text-align: left; padding: 14px 20px; font: inherit; cursor: pointer; display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 14px; align-items: center">
+              <span class="dot-{{ r.style }}" style="width: 10px; height: 10px; border-radius: 50%"></span>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 22px; line-height: 1.15">{{ r.name }}</span>
+                <span class="row-sub" style="font-size: 14px">{{ r.place }}</span>
+              </span>
+              <span class="row-sub" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px">{{ r.yearLabel }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </aside>
+
+      <div style="flex: 3 1 620px; min-width: 0; position: relative; height: 780px; border-radius: 20px; overflow: hidden; background: #DDE4E8; border: 1px solid #D3DADE">
+        <svg viewBox="0 0 646 690" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display: block" role="img" aria-label="Map of western Europe with a pin for each building">
+          <g stroke="#CBD3D8" stroke-width="1" stroke-dasharray="2 4">
+            <path d="M20.8 0V690M125.1 0V690M229.3 0V690M333.6 0V690M437.8 0V690M542.1 0V690"></path>
+            <path d="M0 540H646M0 390H646M0 240H646M0 90H646"></path>
+          </g>
+          <g fill="#8A969D" font-family="IBM Plex Mono, monospace" font-size="9">
+            <text x="4" y="536">40° N</text><text x="4" y="386">45° N</text><text x="4" y="236">50° N</text><text x="4" y="86">55° N</text>
+            <text x="233" y="684">0°</text><text x="337" y="684">5° E</text><text x="441" y="684">10° E</text><text x="545" y="684">15° E</text><text x="129" y="684">5° W</text>
+          </g>
+          <path fill="#F7F7F4" stroke="#BFC7CB" stroke-width="1" stroke-linejoin="round" d="M112.6 660.0 L98.0 645.0 L62.5 630.0 L41.7 630.0 L31.3 579.0 L48.0 504.0 L35.4 453.0 L54.2 438.0 L110.5 432.0 L150.1 435.0 L187.6 441.0 L198.1 435.0 L204.3 402.0 L204.3 354.0 L183.5 324.0 L135.5 288.0 L187.6 282.0 L196.0 252.0 L231.4 255.0 L269.0 210.0 L289.8 204.0 L314.8 180.0 L329.4 151.2 L364.9 138.0 L410.7 123.0 L398.2 75.0 L450.4 9.0 L448.3 45.0 L442.0 54.0 L439.9 111.0 L456.6 120.0 L481.6 114.0 L527.5 123.0 L619.2 108.0 L667.2 105.0 L667.2 555.0 L644.3 552.0 L633.8 528.0 L633.8 498.0 L625.5 480.0 L606.7 462.0 L571.3 435.0 L546.3 417.0 L529.6 381.0 L517.1 370.5 L485.8 378.0 L485.8 408.0 L510.8 432.0 L525.4 465.0 L567.1 483.0 L581.7 507.0 L602.6 522.0 L615.1 537.0 L588.0 528.0 L575.5 537.0 L585.9 570.0 L565.0 603.0 L554.6 597.0 L558.8 558.0 L537.9 522.0 L525.4 516.0 L512.9 504.0 L485.8 489.0 L475.4 477.0 L448.3 453.0 L444.1 435.0 L433.7 417.0 L414.9 408.0 L404.5 411.0 L381.6 429.0 L352.4 447.0 L339.9 441.0 L323.2 438.0 L310.7 435.0 L291.9 459.0 L298.2 471.0 L275.2 498.0 L254.4 507.0 L248.1 519.0 L223.1 555.0 L233.5 579.0 L218.9 591.0 L208.5 612.0 L183.5 639.0 L137.6 639.0Z M110.5 237.0 L143.9 229.5 L179.3 222.0 L202.2 219.0 L227.3 216.0 L258.5 207.0 L248.1 195.0 L256.5 181.5 L265.8 165.0 L256.5 151.5 L235.6 153.0 L231.4 132.0 L216.8 105.0 L200.2 93.0 L187.6 66.0 L166.8 60.0 L175.1 51.0 L185.6 25.5 L187.6 9.0 L166.8 -6.0 L125.1 -6.0 L112.6 30.0 L114.7 48.0 L110.5 81.0 L133.4 75.0 L125.1 99.0 L158.5 93.0 L166.8 117.0 L166.8 138.0 L133.4 141.0 L143.9 168.0 L118.8 183.0 L145.9 192.0 L162.6 195.0 L166.8 204.0 L141.8 204.0 L125.1 225.0Z M104.2 84.0 L110.5 102.0 L102.2 120.0 L100.1 139.5 L95.9 174.0 L54.2 186.0 L25.0 196.5 L14.6 177.0 L41.7 144.0 L18.8 135.0 L22.9 114.0 L52.1 102.0 L56.3 84.0 L75.1 78.0Z M425.3 450.0 L428.5 462.0 L425.3 498.0 L421.2 499.5 L408.7 483.0 L408.7 468.0 L423.3 453.0Z M421.2 502.5 L433.7 513.0 L429.5 555.0 L417.0 567.0 L404.5 570.0 L404.5 531.0 L400.3 513.0 L414.9 507.0Z M487.9 600.0 L508.7 594.0 L548.4 591.0 L554.6 592.5 L544.2 621.0 L544.2 639.0 L529.6 636.0 L494.1 612.0Z M492.1 60.0 L490.0 81.0 L479.5 93.0 L460.8 81.0 L467.0 66.0Z M462.9 -6.0 L477.5 9.0 L496.2 42.0 L498.3 72.0 L525.4 78.0 L554.6 54.0 L571.3 42.0 L575.5 6.0 L577.5 -6.0Z"></path>
+          <g fill="#9AA4AA" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="3" text-anchor="middle">
+            <text x="271" y="342">FRANCE</text><text x="146" y="534">SPAIN</text><text x="58" y="560">PORTUGAL</text><text x="505" y="440">ITALY</text><text x="442" y="200">GERMANY</text><text x="160" y="140">UNITED KINGDOM</text><text x="62" y="150">IRELAND</text>
+          </g>
+          <g class="{{ pins.m1 }}" transform="translate(320.2 424.8)" onClick="{{ picks.m1 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m2 }}" transform="translate(323.9 421.6)" onClick="{{ picks.m2 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m3 }}" transform="translate(489.8 483.3)" onClick="{{ picks.m3 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m4 }}" transform="translate(489.5 483.0)" onClick="{{ picks.m4 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m5 }}" transform="translate(405.4 260.5)" onClick="{{ picks.m5 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m6 }}" transform="translate(446.1 428.3)" onClick="{{ picks.m6 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m7 }}" transform="translate(51.2 453.6)" onClick="{{ picks.m7 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m8 }}" transform="translate(196.5 96.8)" onClick="{{ picks.m8 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m9 }}" transform="translate(278.3 274.4)" onClick="{{ picks.m9 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m10 }}" transform="translate(260.4 286.6)" onClick="{{ picks.m10 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m11 }}" transform="translate(374.4 211.8)" onClick="{{ picks.m11 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g class="{{ pins.m12 }}" transform="translate(421.0 376.1)" onClick="{{ picks.m12 }}"><circle r="12" fill="transparent"></circle><circle class="core" r="7"></circle></g>
+          <g transform="translate({{ selX }} {{ selY }})" pointer-events="none" class="{{ selVis }}">
+            <circle class="ring-{{ selStyle }}" r="15" fill="none" stroke-width="2"></circle>
+            <text x="20" y="-12" font-family="Instrument Serif, serif" font-size="20" fill="#14181B" stroke="#F7F7F4" stroke-width="5" paint-order="stroke">{{ selName }}</text>
+          </g>
+          <g transform="translate(486 652)">
+            <path d="M0 0H134.9M0 -5V0M67.5 -3V0M134.9 -5V0" stroke="#5A6268" stroke-width="1.5" fill="none"></path>
+            <text x="0" y="-9" font-family="IBM Plex Mono, monospace" font-size="9" fill="#5A6268">0</text>
+            <text x="134.9" y="-9" font-family="IBM Plex Mono, monospace" font-size="9" fill="#5A6268" text-anchor="end">500 km</text>
+          </g>
+        </svg>
+
+        <div style="position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #D3DADE; border-radius: 12px; overflow: hidden">
+          <button class="ctl" type="button" aria-label="Zoom in" style="width: 44px; height: 44px; border: 0; background: #FFFFFF; font: inherit; font-size: 20px; color: #14181B; cursor: pointer; border-bottom: 1px solid #E3E5E1">+</button>
+          <button class="ctl" type="button" aria-label="Zoom out" style="width: 44px; height: 44px; border: 0; background: #FFFFFF; font: inherit; font-size: 20px; color: #14181B; cursor: pointer">−</button>
+        </div>
+
+        <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+          <div style="position: absolute; left: 16px; bottom: 16px; width: min(340px, calc(100% - 32px)); box-sizing: border-box; background: #FFFFFF; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 24px 48px -24px rgba(20,24,27,.45)">
+            <span class="chip-{{ selStyle }}" style="align-self: flex-start; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase">{{ selStyleLabel }}</span>
+            <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 30px; line-height: 1.05">{{ selName }}</span>
+            <span style="color: #5A6268">{{ selPlace }} · {{ selYear }}</span>
+            <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: #5A6268">{{ selCoords }}</span>
+            <a class="go" href="Detail.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #14181B; color: #F4F5F2; text-decoration: none; font-weight: 500">View building <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12H19M13 6L19 12L13 18"></path></svg></a>
+          </div>
+        </sc-if>
+
+        <span style="position: absolute; right: 16px; bottom: 12px; font-size: 11px; color: #5A6268">Illustrative map. The live app shows OpenStreetMap tiles.</span>
+      </div>
+    </div>
+  </main>
+
+  <footer id="sources" style="background: #14181B; color: #A9B1B6">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 48px); display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; font-size: 14px">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; color: #F4F5F2; text-decoration: none"><svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 26V14A12 12 0 0 1 14 3A12 12 0 0 1 23 14V26"></path><path d="M2 26H26"></path><path d="M10 26V18A4 4 0 0 1 18 18V26"></path></svg><span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 18px; line-height: 1; letter-spacing: 0.34em; text-transform: uppercase">Ancient Atlas</span></a>
+      <span>Building data from Wikidata. Map data © OpenStreetMap contributors. Photographs from Wikimedia Commons.</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { styleKey: '', sel: 'm9' };
+  }
+  renderVals() {
+    var LABELS = { roman: 'Roman', romanesque: 'Romanesque', gothic: 'Gothic' };
+    var DATA = [
+      { id: 'm1', name: 'Maison Carrée', city: 'Nîmes', country: 'France', y: -16, approx: true, style: 'roman', lat: 43.8384, lon: 4.3561, px: 320.2, py: 424.8 },
+      { id: 'm2', name: 'Pont du Gard', city: 'Vers-Pont-du-Gard', country: 'France', y: 50, approx: true, style: 'roman', lat: 43.9475, lon: 4.5350, px: 323.9, py: 421.6 },
+      { id: 'm3', name: 'Colosseum', city: 'Rome', country: 'Italy', y: 80, style: 'roman', lat: 41.8902, lon: 12.4922, px: 489.8, py: 483.3 },
+      { id: 'm4', name: 'Pantheon', city: 'Rome', country: 'Italy', y: 125, approx: true, style: 'roman', lat: 41.8986, lon: 12.4769, px: 489.5, py: 483.0 },
+      { id: 'm5', name: 'Speyer Cathedral', city: 'Speyer', country: 'Germany', y: 1030, style: 'romanesque', lat: 49.3170, lon: 8.4420, px: 405.4, py: 260.5 },
+      { id: 'm6', name: 'Pisa Cathedral', city: 'Pisa', country: 'Italy', y: 1063, style: 'romanesque', lat: 43.7230, lon: 10.3955, px: 446.1, py: 428.3 },
+      { id: 'm7', name: 'Santiago de Compostela Cathedral', city: 'Santiago de Compostela', country: 'Spain', y: 1075, style: 'romanesque', lat: 42.8806, lon: -8.5446, px: 51.2, py: 453.6 },
+      { id: 'm8', name: 'Durham Cathedral', city: 'Durham', country: 'United Kingdom', y: 1093, style: 'romanesque', lat: 54.7735, lon: -1.5762, px: 196.5, py: 96.8 },
+      { id: 'm9', name: 'Notre-Dame de Paris', city: 'Paris', country: 'France', y: 1163, style: 'gothic', lat: 48.8530, lon: 2.3499, px: 278.3, py: 274.4 },
+      { id: 'm10', name: 'Chartres Cathedral', city: 'Chartres', country: 'France', y: 1194, style: 'gothic', lat: 48.4477, lon: 1.4878, px: 260.4, py: 286.6 },
+      { id: 'm11', name: 'Cologne Cathedral', city: 'Cologne', country: 'Germany', y: 1248, style: 'gothic', lat: 50.9413, lon: 6.9583, px: 374.4, py: 211.8 },
+      { id: 'm12', name: 'Milan Cathedral', city: 'Milan', country: 'Italy', y: 1386, style: 'gothic', lat: 45.4642, lon: 9.1916, px: 421.0, py: 376.1 }
+    ];
+    var self = this;
+    var st = this.state;
+    var yname = function (b) { return (b.approx ? 'c. ' : '') + (b.y < 0 ? (-b.y) + ' BC' : String(b.y)); };
+    var coords = function (b) { return b.lat.toFixed(4) + '° N, ' + Math.abs(b.lon).toFixed(4) + (b.lon < 0 ? '° W' : '° E'); };
+    var visible = DATA.filter(function (b) { return !st.styleKey || b.style === st.styleKey; });
+    var selId = visible.some(function (b) { return b.id === st.sel; }) ? st.sel : (visible[0] ? visible[0].id : null);
+    var sel = DATA.filter(function (b) { return b.id === selId; })[0];
+    var pins = {}, picks = {};
+    DATA.forEach(function (b) {
+      var shown = !st.styleKey || b.style === st.styleKey;
+      pins[b.id] = 'pin pin-' + b.style + (shown ? '' : ' off');
+      picks[b.id] = function () { self.setState({ sel: b.id }); };
+    });
+    var filters = [{ key: 'all', label: 'All styles' }, { key: 'roman', label: 'Roman' }, { key: 'romanesque', label: 'Romanesque' }, { key: 'gothic', label: 'Gothic' }].map(function (f) {
+      var on = (f.key === 'all' && !st.styleKey) || f.key === st.styleKey;
+      return { key: f.key, label: f.label, on: on ? 'on' : '', pressed: on ? 'true' : 'false', pick: function () { self.setState({ styleKey: f.key === 'all' ? '' : f.key }); } };
+    });
+    var n = visible.length;
+    return {
+      filters: filters,
+      countLabel: n + (n === 1 ? ' building' : ' buildings') + ' shown',
+      results: visible.map(function (b) {
+        return { name: b.name, place: b.city + ', ' + b.country, yearLabel: yname(b), style: b.style, on: b.id === selId ? 'on' : '', pick: function () { self.setState({ sel: b.id }); } };
+      }),
+      pins: pins, picks: picks,
+      hasSel: !!sel,
+      selVis: sel ? '' : 'pin off',
+      selX: sel ? sel.px : 0, selY: sel ? sel.py : 0,
+      selStyle: sel ? sel.style : 'gothic',
+      selStyleLabel: sel ? LABELS[sel.style] : '',
+      selName: sel ? sel.name : '',
+      selPlace: sel ? sel.city + ', ' + sel.country : '',
+      selYear: sel ? yname(sel) : '',
+      selCoords: sel ? coords(sel) : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

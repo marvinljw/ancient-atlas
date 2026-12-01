@@ -1,0 +1,59 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Detail.dc.html": {
+      "expand": "fill",
+      "h": 3500,
+      "is_interactive": true,
+      "title": "Building detail page",
+      "w": 1479,
+      "x": 1520,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 3365,
+      "is_interactive": true,
+      "title": "Home: browse, search and filter",
+      "w": 1500,
+      "x": 0,
+      "y": 0
+    },
+    "Styles.dc.html": {
+      "expand": "fill",
+      "h": 3300,
+      "is_interactive": true,
+      "title": "Styles guide",
+      "w": 1440,
+      "x": 3080,
+      "y": 0
+    },
+    "Map.dc.html": {
+      "expand": "fill",
+      "h": 1320,
+      "is_interactive": true,
+      "title": "Map of all buildings",
+      "w": 1440,
+      "x": 4600,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-01T23:20:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {},
+  "order": [
+    "Main.dc.html",
+    "Detail.dc.html",
+    "Styles.dc.html",
+    "Map.dc.html"
+  ],
+  "pages": [],
+  "title": "Ancient Atlas UI"
+}
