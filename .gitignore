@@ -1,0 +1,25 @@
+# Secrets: real values live only on your machine. .env.example is committed instead.
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / frontend build
+node_modules/
+dist/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Terraform (later phases): state can contain secrets
+.terraform/
+*.tfstate
+*.tfstate.*
