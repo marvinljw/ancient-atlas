@@ -2,15 +2,26 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from models.style import StyleName
 
-
-# Describes the shape of one building. FastAPI uses it to validate data
+# One row of the buildings table. FastAPI uses it to validate data
 # and to turn Python objects into JSON.
 class Building(BaseModel):
     id: int
+    style_id: int
     name: str
-    style: StyleName  # only the style names listed in models/style.py
+    building_type: str | None = None  # 'cathedral', 'amphitheatre'
+    substyle: str | None = None  # 'French Gothic'
+    summary: str | None = None
+    history: str | None = None
+    city: str
     country: str
-    year_built: int  # negative = BC, e.g. -16 for 16 BC
-    created_at: datetime  # when this record was added to our atlas (UTC)
+    year_built: int  # negative = BC
+    materials: list[str] = []
+    architects: list[str] = []
+    latitude: float
+    longitude: float
+    is_featured: bool = False
+    wikidata_id: str | None = None  # 'Q2981'
+    wikipedia_url: str | None = None
+    created_at: datetime  # shown in Singapore time (+08:00)
+    updated_at: datetime
