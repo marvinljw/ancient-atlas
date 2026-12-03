@@ -8,7 +8,8 @@ to Terraform, AWS ECS, CI/CD, safe releases and observability.
 
 ## Status
 
-**Phase 1: Containerise** (local only). The UI is designed; services are not built yet.
+**Phase 1: Containerise** (local only). The UI is designed, the database schema is in
+[`db/schema.sql`](db/schema.sql), and the API runs locally with sample data (not yet in Docker).
 
 ## Stack
 
@@ -28,6 +29,23 @@ to Terraform, AWS ECS, CI/CD, safe releases and observability.
 | `buildings-api` | Search, filter and building details; the only service that touches the database |
 | `importer` | Pulls buildings from Wikidata on a schedule and sends them to the API |
 | `db` | Postgres, seeded with ~30 buildings |
+
+## Run the API locally
+
+From the `api` folder (first time only: `python3 -m venv .venv`):
+
+```bash
+cd api
+source .venv/bin/activate          # once per terminal
+pip install -r requirements-dev.txt
+uvicorn main:app --reload          # http://127.0.0.1:8000/docs
+```
+
+Run the tests (in another terminal, venv active):
+
+```bash
+pytest -v
+```
 
 ## UI design
 
