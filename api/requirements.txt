@@ -1,0 +1,6 @@
+# Web framework: routing, request validation, automatic /docs page
+fastapi==0.165.0
+
+# ASGI server that actually runs the FastAPI app and listens on a port.
+# [standard] adds faster extras (uvloop, httptools) and auto-reload support.
+uvicorn[standard]==0.55.0

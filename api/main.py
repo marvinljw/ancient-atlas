@@ -1,0 +1,9 @@
+from fastapi import FastAPI
+
+from routers import buildings, health
+
+app = FastAPI(title="Ancient Atlas API")
+
+# Plug each router's endpoints into the app
+app.include_router(health.router)
+app.include_router(buildings.router)
