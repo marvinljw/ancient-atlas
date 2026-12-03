@@ -1,0 +1,115 @@
+# Tests for routers/buildings.py
+# Data comes from TEST_BUILDINGS in conftest.py, not the app's sample data.
+import pytest
+
+from utils.dates import century_of
+
+
+def ids(response):
+    """The building ids in a list response, e.g. [1, 3]."""
+    return [b["id"] for b in response.json()]
+
+
+# --- GET /buildings ----------------------------------------------------------
+def test_list_returns_all_buildings(client):
+    response = client.get("/buildings")
+
+    assert response.status_code == 200
+    assert ids(response) == [1, 2, 3]
+
+
+def test_list_items_have_building_fields(client):
+    building = client.get("/buildings").json()[0]
+
+    for field in ["id", "style_id", "name", "city", "country", "year_built",
+                  "latitude", "longitude", "created_at", "updated_at"]:
+        assert field in building
+
+
+@pytest.mark.parametrize(
+    "params, expected_ids",
+    [
+        ({"query": "notre"}, [3]),  # name contains
+        ({"query": "NOTRE"}, [3]),  # case-insensitive
+        ({"query": "cathedral"}, [2]),  # searches the name only
+        ({"query": "e"}, [1, 2, 3]),  # several matches
+        ({"style_id": 1}, [1]),
+        ({"country": "italy"}, [1]),  # case-insensitive
+        ({"century": 12}, [3]),
+        ({"style_id": 3, "country": "France"}, [3]),  # filters combine (AND)
+        ({"style_id": 3, "country": "Italy"}, []),  # no match is still 200
+    ],
+)
+def test_list_filters(client, params, expected_ids):
+    response = client.get("/buildings", params=params)
+
+    assert response.status_code == 200
+    assert ids(response) == expected_ids
+
+
+# --- GET /buildings: errors --------------------------------------------------
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"style_id": "gothic"},  # must be a number
+        {"style_id": -1},  # ids start at 1
+        {"century": "twelfth"},  # must be a number
+        {"century": 0},  # there is no century 0 (1 BC is followed by AD 1)
+        {"query": "x" * 101},  # too long (max 100 characters)
+    ],
+)
+def test_list_rejects_invalid_filters(client, params):
+    response = client.get("/buildings", params=params)
+
+    assert response.status_code == 422  # Unprocessable Entity (validation error)
+
+def test_list_ignores_unknown_params(client):
+    response = client.get("/buildings", params={"colour": "red"})
+
+    assert response.status_code == 200
+    assert ids(response) == [1, 2, 3]
+
+
+def test_list_empty_query_returns_all(client):
+    response = client.get("/buildings", params={"query": ""})
+
+    assert response.status_code == 200
+    assert ids(response) == [1, 2, 3]
+
+
+# --- GET /buildings/{building_id} --------------------------------------------
+def test_get_building(client):
+    response = client.get("/buildings/3")
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Notre-Dame de Paris"
+
+
+# --- GET /buildings/{building_id}: errors ------------------------------------
+def test_get_building_not_found(client):
+    response = client.get("/buildings/99")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Building not found"}
+
+
+@pytest.mark.parametrize("bad_id", ["abc", "0", "-5"])
+def test_get_building_rejects_invalid_id(client, bad_id):
+    response = client.get(f"/buildings/{bad_id}")
+
+    assert response.status_code == 422  # invalid id, not "missing" (404)
+
+
+# --- century_of (helper) -----------------------------------------------------
+@pytest.mark.parametrize(
+    "year, century",
+    [
+        (80, 1),
+        (100, 1),  # 100 is still the 1st century
+        (101, 2),
+        (1163, 12),
+        (-16, -1),  # 16 BC = 1st century BC
+    ],
+)
+def test_century_of(year, century):
+    assert century_of(year) == century

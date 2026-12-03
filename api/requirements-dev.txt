@@ -1,0 +1,8 @@
+# Tools for development and CI only. Not installed in the production image.
+-r requirements.txt
+
+# Test runner
+pytest==9.2.0
+
+# HTTP client that FastAPI's TestClient uses under the hood
+httpx2==2.17.1
