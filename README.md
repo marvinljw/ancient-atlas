@@ -31,9 +31,10 @@ to Terraform, AWS ECS, CI/CD, safe releases and observability.
 
 ## UI design
 
-The screens are in [`docs/design/`](docs/design/): home (browse, search, filter), building detail,
-styles guide and map. They are source files for a design canvas, not app code, so they don't open
-on their own in a browser. The React frontend will be built from them.
+Clickable HTML mockups of the four screens are in [`docs/design/`](docs/design/): open
+`index.html` in a browser and click through home (browse, search, filter), building detail,
+styles guide and map. They use sample data and plain JavaScript; the React frontend will be
+built from them.
 
 ## Roadmap
 

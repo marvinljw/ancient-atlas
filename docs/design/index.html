@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ancient Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2E4E94}a:hover{color:#1C3470}
+:focus-visible{outline:2px solid #2E4E94;outline-offset:3px}
+.nav-link:hover{color:#F4F5F2 !important}
+.nav-search{transition:border-color .2s ease, background .2s ease}
+.nav-search:hover{border-color:#F4F5F2;background:#1F2529}
+.card{transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 48px -28px rgba(20,24,27,.45);border-color:#C9CDC7}
+.card:hover .plate-art{transform:scale(1.03)}
+.plate-art{transition:transform .6s ease}
+.tile{border:1px solid #DADDD8;background:#FFFFFF;color:#14181B;transition:border-color .2s ease, background .2s ease}
+.tile:hover{border-color:#8E979C}
+.tile.on{background:#14181B;border-color:#14181B;color:#F4F5F2}
+.tile .tile-sub{color:#5A6268}
+.tile.on .tile-sub{color:#A9B1B6}
+.ink-all{color:#14181B}.ink-roman{color:#8C5A2B}.ink-romanesque{color:#4E6A3A}.ink-gothic{color:#2E4E94}
+.tile.on .glyph{color:#F4F5F2}
+.chip-roman{color:#7A4E22;background:#F3EBDF}
+.chip-romanesque{color:#3F5730;background:#E7ECE0}
+.chip-gothic{color:#24407F;background:#E4E9F3}
+.dot-roman{background:#A8693A}.dot-romanesque{background:#5E7E45}.dot-gothic{background:#3A5BA8}
+.search-btn:hover{background:#2E4E94}
+.ghost-btn:hover{border-color:#14181B}
+@media (prefers-reduced-motion: reduce){.card,.plate-art,.tile{transition:none}.card:hover{transform:none}.card:hover .plate-art{transform:none}}
+[hidden]{display:none !important}
+@media (max-width: 1180px){.btn-label{display:none}.search-btn{padding:0 18px !important}}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #F1F2EF; color: #14181B; font-family: 'Inter Tight', system-ui, sans-serif; font-size: 16px; line-height: 1.55">
+
+  <section style="background: #14181B; color: #F4F5F2; min-height: 733px">
+    <div style="border-bottom: 1px solid #2A3136">
+      <nav aria-label="Main" style="max-width: 1280px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px">
+        <div style="display: flex; align-items: center; gap: 32px; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase">
+          <a href="index.html" aria-current="page" style="display: inline-flex; align-items: center; gap: 10px; min-height: 40px; color: #F4F5F2; text-decoration: none"><span style="width: 5px; height: 5px; border-radius: 50%; background: #F4F5F2"></span>Browse</a>
+          <a class="nav-link" href="map.html" style="display: inline-flex; align-items: center; min-height: 40px; color: #8E979C; text-decoration: none">Map</a>
+          <a class="nav-link" href="styles.html" style="display: inline-flex; align-items: center; min-height: 40px; color: #8E979C; text-decoration: none">Styles</a>
+        </div>
+        <a href="index.html" style="display: flex; flex-direction: column; align-items: center; gap: 8px; color: #F4F5F2; text-decoration: none">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 26V14A12 12 0 0 1 14 3A12 12 0 0 1 23 14V26"></path><path d="M2 26H26"></path><path d="M10 26V18A4 4 0 0 1 18 18V26"></path></svg>
+          <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 21px; line-height: 1; letter-spacing: 0.34em; padding-left: 0.34em; text-transform: uppercase">Ancient Atlas</span>
+        </a>
+        <div aria-hidden="true"></div>
+      </nav>
+    </div>
+
+    <div style="max-width: 1280px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 48px) 56px; display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start">
+      <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #A9B1B6">Roman · Romanesque · Gothic</span>
+        <h1 style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: clamp(44px, 5vw, 72px); line-height: 0.98; letter-spacing: -0.015em; text-wrap: balance">Fourteen centuries of European building, <em style="color: #A9B1B6">in one atlas.</em></h1>
+        <p style="margin: 0; max-width: 60ch; font-size: 17px; color: #C4CACD">From the temples of Rome to the cathedrals of France. Search a building by name, or narrow the atlas by style, country and century.</p>
+
+        <form id="search-form" style="background: #FFFFFF; color: #14181B; border-radius: 14px; padding: 5px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6)">
+          <div style="flex: 2 1 110px; min-width: 0; padding: 6px 14px; display: flex; flex-direction: column; gap: 2px">
+            <label for="q" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #5A6268">Name</label>
+            <input id="q" type="search" placeholder="Colosseum, Durham, Chartres…" style="border: 0; outline: none; padding: 0; font: inherit; font-size: 16px; color: #14181B; background: transparent; min-width: 0">
+          </div>
+          <div style="flex: 1 1 84px; min-width: 0; padding: 6px 14px; border-left: 1px solid #E3E5E1; display: flex; flex-direction: column; gap: 2px">
+            <label for="country" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #5A6268">Country</label>
+            <select id="country" style="border: 0; outline: none; padding: 0; font: inherit; font-size: 16px; color: #14181B; background: transparent">
+              <option value="">Any country</option>
+              <option value="France">France</option><option value="Germany">Germany</option><option value="Italy">Italy</option><option value="Spain">Spain</option><option value="United Kingdom">United Kingdom</option>
+            </select>
+          </div>
+          <div style="flex: 1 1 84px; min-width: 0; padding: 6px 14px; border-left: 1px solid #E3E5E1; display: flex; flex-direction: column; gap: 2px">
+            <label for="century" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #5A6268">Century</label>
+            <select id="century" style="border: 0; outline: none; padding: 0; font: inherit; font-size: 16px; color: #14181B; background: transparent">
+              <option value="">Any century</option>
+              <option value="-1">1st century BC</option><option value="1">1st century</option><option value="2">2nd century</option><option value="11">11th century</option><option value="12">12th century</option><option value="13">13th century</option><option value="14">14th century</option>
+            </select>
+          </div>
+          <button class="search-btn" type="submit" aria-label="Search" style="flex: 0 0 auto; min-height: 44px; padding: 0 24px; border: 0; border-radius: 12px; background: #14181B; color: #F4F5F2; font: inherit; font-weight: 600; display: flex; align-items: center; gap: 10px; cursor: pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20L16 16"></path></svg><span class="btn-label">Search</span></button>
+        </form>
+      </div>
+
+      <figure style="flex: 0 1 clamp(300px, 28vw, 400px); min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+        <a href="detail.html" style="display: block; border-radius: 18px; overflow: hidden; aspect-ratio: 1 / 1; max-width: 100%">
+          <svg viewBox="0 0 300 200" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" style="display: block" role="img" aria-label="Elevation drawing of a Gothic cathedral facade with twin spires and a rose window">
+            <rect width="300" height="200" fill="#E1E6F0"></rect>
+            <rect y="176" width="300" height="24" fill="#D2D9E6"></rect>
+            <path d="M62 176V58H112V176Z" fill="#C3CDE0"></path>
+            <path d="M188 176V58H238V176Z" fill="#C3CDE0"></path>
+            <path d="M62 58L87 6L112 58Z" fill="#B3BFD7"></path>
+            <path d="M188 58L213 6L238 58Z" fill="#B3BFD7"></path>
+            <path d="M112 176V84L150 52L188 84V176Z" fill="#CDD5E5"></path>
+            <g stroke="#3A5592" stroke-width="1.5" fill="none"><path d="M62 84H112M188 84H238M62 136H112M188 136H238M112 84H188"></path><path d="M87 6V58M213 6V58"></path></g>
+            <circle cx="150" cy="106" r="24" fill="none" stroke="#3A5592" stroke-width="2"></circle>
+            <circle cx="150" cy="106" r="20" fill="#263F78"></circle>
+            <g stroke="#CDD5E5" stroke-width="1.5"><path d="M150 86V126M130 106H170M136 92L164 120M164 92L136 120"></path></g>
+            <circle cx="150" cy="106" r="6" fill="#CDD5E5"></circle>
+            <path d="M130 176V156A40 40 0 0 1 150 121.4A40 40 0 0 1 170 156V176" fill="none" stroke="#3A5592" stroke-width="2"></path>
+            <path d="M136 176V156A28 28 0 0 1 150 131.8A28 28 0 0 1 164 156V176Z" fill="#263F78"></path>
+            <path d="M77 176V160A20 20 0 0 1 87 142.7A20 20 0 0 1 97 160V176Z" fill="#263F78"></path>
+            <path d="M203 176V160A20 20 0 0 1 213 142.7A20 20 0 0 1 223 160V176Z" fill="#263F78"></path>
+            <path d="M74 124V100A10 10 0 0 1 79 91.3A10 10 0 0 1 84 100V124Z" fill="#263F78"></path>
+            <path d="M90 124V100A10 10 0 0 1 95 91.3A10 10 0 0 1 100 100V124Z" fill="#263F78"></path>
+            <path d="M200 124V100A10 10 0 0 1 205 91.3A10 10 0 0 1 210 100V124Z" fill="#263F78"></path>
+            <path d="M216 124V100A10 10 0 0 1 221 91.3A10 10 0 0 1 226 100V124Z" fill="#263F78"></path>
+          </svg>
+        </a>
+        <figcaption style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B1B6">
+          <span>Featured · Cologne Cathedral</span>
+          <span>Begun 1248</span>
+        </figcaption>
+      </figure>
+
+      <dl style="flex: 1 1 100%; margin: 8px 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid #2F373C"><div style="padding: 18px 0 4px; display: flex; flex-direction: column; gap: 2px"><dt style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #A9B1B6">Buildings</dt><dd style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 24px; line-height: 1.2">30</dd></div><div style="padding: 18px 0 4px; display: flex; flex-direction: column; gap: 2px"><dt style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #A9B1B6">Styles</dt><dd style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 24px; line-height: 1.2">3</dd></div><div style="padding: 18px 0 4px; display: flex; flex-direction: column; gap: 2px"><dt style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #A9B1B6">Countries</dt><dd style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 24px; line-height: 1.2">5</dd></div><div style="padding: 18px 0 4px; display: flex; flex-direction: column; gap: 2px"><dt style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #A9B1B6">Span</dt><dd style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 24px; line-height: 1.2">16 BC – 1386</dd></div><div style="padding: 18px 0 4px; display: flex; flex-direction: column; gap: 2px"><dt style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #A9B1B6">Last updated</dt><dd style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 24px; line-height: 1.2">3 Dec 2026</dd></div></dl>
+    </div>
+  </section>
+
+  <main style="max-width: 1280px; margin: 0 auto; padding: 64px clamp(16px, 4vw, 48px) 96px; display: flex; flex-direction: column; gap: 56px">
+
+    <section id="styles" style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+        <h2 style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 40px; line-height: 1.1">Browse by style</h2>
+        <a class="ghost-btn" href="styles.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border: 1px solid #B9BFBB; border-radius: 999px; color: #14181B; text-decoration: none; font-weight: 500">Read the style guide <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12H19M13 6L19 12L13 18"></path></svg></a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+        
+          <button type="button" class="tile on" data-style="all" aria-pressed="true" style="text-align: left; padding: 22px 22px 24px; border-radius: 16px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 14px">
+            <span class="glyph ink-all" style="display: block; height: 40px">
+              <svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 38H62"></path><path d="M4 38V22A8 8 0 0 1 20 22V38"></path><path d="M24 38V16A8 8 0 0 1 40 16V38"></path><path d="M44 38V18A16 16 0 0 1 52 4A16 16 0 0 1 60 18V38"></path></svg>
+              
+              
+              
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 28px; line-height: 1.1">All styles</span>
+              <span class="tile-sub" style="font-size: 14px">Every building in the atlas</span>
+            </span>
+          </button>
+        
+          <button type="button" class="tile " data-style="roman" aria-pressed="false" style="text-align: left; padding: 22px 22px 24px; border-radius: 16px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 14px">
+            <span class="glyph ink-roman" style="display: block; height: 40px">
+              
+              <svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 38H62M2 10H62M2 6H62"></path><path d="M6 38V24A7 7 0 0 1 20 24V38"></path><path d="M25 38V24A7 7 0 0 1 39 24V38"></path><path d="M44 38V24A7 7 0 0 1 58 24V38"></path></svg>
+              
+              
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 28px; line-height: 1.1">Roman</span>
+              <span class="tile-sub" style="font-size: 14px">1st c. BC – 4th c. · Round arches, concrete</span>
+            </span>
+          </button>
+        
+          <button type="button" class="tile " data-style="romanesque" aria-pressed="false" style="text-align: left; padding: 22px 22px 24px; border-radius: 16px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 14px">
+            <span class="glyph ink-romanesque" style="display: block; height: 40px">
+              
+              
+              <svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 38H62"></path><path d="M8 38V14L32 2L56 14V38"></path><path d="M20 38V26A12 12 0 0 1 44 26V38"></path><path d="M25 38V27A7 7 0 0 1 39 27V38"></path></svg>
+              
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 28px; line-height: 1.1">Romanesque</span>
+              <span class="tile-sub" style="font-size: 14px">11th – 12th c. · Thick walls, round arches</span>
+            </span>
+          </button>
+        
+          <button type="button" class="tile " data-style="gothic" aria-pressed="false" style="text-align: left; padding: 22px 22px 24px; border-radius: 16px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 14px">
+            <span class="glyph ink-gothic" style="display: block; height: 40px">
+              
+              
+              
+              <svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 38H62"></path><path d="M10 38V12L16 2L22 12V38"></path><path d="M42 38V12L48 2L54 12V38"></path><path d="M24 38V26A14 14 0 0 1 32 14A14 14 0 0 1 40 26V38"></path></svg>
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 28px; line-height: 1.1">Gothic</span>
+              <span class="tile-sub" style="font-size: 14px">12th – 16th c. · Pointed arches, rose windows</span>
+            </span>
+          </button>
+        
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid #DADDD8">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 40px; line-height: 1.1" id="count"></h2>
+          <p style="margin: 0; color: #5A6268" id="count-sub"></p>
+        </div>
+        <span id="clear-wrap" hidden>
+          <button class="ghost-btn" type="button" data-clear style="min-height: 44px; padding: 0 18px; border: 1px solid #B9BFBB; border-radius: 999px; background: transparent; font: inherit; font-weight: 500; color: #14181B; cursor: pointer">Clear filters</button>
+        </span>
+      </div>
+
+      <div id="results-wrap">
+        <div id="grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(max(210px, calc((100% - 60px) / 4)), 1fr)); gap: 20px"></div>
+      </div>
+
+      <div id="empty" hidden>
+        <div style="background: #FFFFFF; border: 1px solid #E3E5E1; border-radius: 20px; padding: 72px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+          <svg width="96" height="60" viewBox="0 0 64 40" fill="none" stroke="#8E979C" stroke-width="1.4" aria-hidden="true"><path d="M2 38H62"></path><path d="M14 38V22A18 18 0 0 1 50 22V38"></path><path d="M22 38V23A10 10 0 0 1 42 23V38"></path></svg>
+          <h3 style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 34px">Nothing in the atlas matches</h3>
+          <p style="margin: 0; color: #5A6268; max-width: 44ch">Try another name, or clear the filters to see every building.</p>
+          <button type="button" data-clear class="search-btn" style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: #14181B; color: #F4F5F2; font: inherit; font-weight: 600; cursor: pointer">Clear filters</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="sources" style="background: #14181B; color: #A9B1B6">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 48px); display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; font-size: 14px">
+      <a href="index.html" style="display: flex; align-items: center; gap: 12px; color: #F4F5F2; text-decoration: none"><svg width="22" height="22" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 26V14A12 12 0 0 1 14 3A12 12 0 0 1 23 14V26"></path><path d="M2 26H26"></path><path d="M10 26V18A4 4 0 0 1 18 18V26"></path></svg><span style="font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 18px; line-height: 1; letter-spacing: 0.34em; text-transform: uppercase">Ancient Atlas</span></a>
+      <span>Building data from Wikidata. Photographs from Wikimedia Commons, credited on each building page.</span>
+    </div>
+  </footer>
+</div>
+<script>
+const STYLES = {"roman": {"label": "Roman", "sub": "1st c. BC – 4th c. · Round arches, concrete"}, "romanesque": {"label": "Romanesque", "sub": "11th – 12th c. · Thick walls, round arches"}, "gothic": {"label": "Gothic", "sub": "12th – 16th c. · Pointed arches, rose windows"}};
+const DATA = [{"id": "m1", "name": "Maison Carrée", "city": "Nîmes", "country": "France", "y": -16, "approx": true, "style": "roman", "lat": 43.8384, "lon": 4.3561, "px": 320.2, "py": 424.8}, {"id": "m2", "name": "Pont du Gard", "city": "Vers-Pont-du-Gard", "country": "France", "y": 50, "approx": true, "style": "roman", "lat": 43.9475, "lon": 4.535, "px": 323.9, "py": 421.6}, {"id": "m3", "name": "Colosseum", "city": "Rome", "country": "Italy", "y": 80, "style": "roman", "lat": 41.8902, "lon": 12.4922, "px": 489.8, "py": 483.3}, {"id": "m4", "name": "Pantheon", "city": "Rome", "country": "Italy", "y": 125, "approx": true, "style": "roman", "lat": 41.8986, "lon": 12.4769, "px": 489.5, "py": 483.0}, {"id": "m5", "name": "Speyer Cathedral", "city": "Speyer", "country": "Germany", "y": 1030, "style": "romanesque", "lat": 49.317, "lon": 8.442, "px": 405.4, "py": 260.5}, {"id": "m6", "name": "Pisa Cathedral", "city": "Pisa", "country": "Italy", "y": 1063, "style": "romanesque", "lat": 43.723, "lon": 10.3955, "px": 446.1, "py": 428.3}, {"id": "m7", "name": "Santiago de Compostela Cathedral", "city": "Santiago de Compostela", "country": "Spain", "y": 1075, "style": "romanesque", "lat": 42.8806, "lon": -8.5446, "px": 51.2, "py": 453.6}, {"id": "m8", "name": "Durham Cathedral", "city": "Durham", "country": "United Kingdom", "y": 1093, "style": "romanesque", "lat": 54.7735, "lon": -1.5762, "px": 196.5, "py": 96.8}, {"id": "m9", "name": "Notre-Dame de Paris", "city": "Paris", "country": "France", "y": 1163, "style": "gothic", "lat": 48.853, "lon": 2.3499, "px": 278.3, "py": 274.4}, {"id": "m10", "name": "Chartres Cathedral", "city": "Chartres", "country": "France", "y": 1194, "style": "gothic", "lat": 48.4477, "lon": 1.4878, "px": 260.4, "py": 286.6}, {"id": "m11", "name": "Cologne Cathedral", "city": "Cologne", "country": "Germany", "y": 1248, "style": "gothic", "lat": 50.9413, "lon": 6.9583, "px": 374.4, "py": 211.8}, {"id": "m12", "name": "Milan Cathedral", "city": "Milan", "country": "Italy", "y": 1386, "style": "gothic", "lat": 45.4642, "lon": 9.1916, "px": 421.0, "py": 376.1}];
+const centuryOf = y => y < 0 ? -Math.ceil(-y / 100) : Math.ceil(y / 100);
+const cname = c => { const n = Math.abs(c), v = n % 100, s = ['th', 'st', 'nd', 'rd'];
+  return n + (s[(v - 20) % 10] || s[v] || s[0]) + ' century' + (c < 0 ? ' BC' : ''); };
+const yname = b => (b.approx ? 'c. ' : '') + (b.y < 0 ? (-b.y) + ' BC' : String(b.y));
+const fold = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const ART = {"roman": "<svg class=\"plate-art\" viewBox=\"0 0 300 200\" width=\"100%\" height=\"100%\" preserveAspectRatio=\"xMidYMax slice\" style=\"display: block\" aria-hidden=\"true\"><rect width=\"300\" height=\"200\" fill=\"#EFE6DA\"></rect><rect y=\"176\" width=\"300\" height=\"24\" fill=\"#E2D5C2\"></rect><rect x=\"76\" y=\"86\" width=\"148\" height=\"64\" fill=\"#CDB594\"></rect><rect x=\"138\" y=\"108\" width=\"24\" height=\"42\" fill=\"#6E4A26\"></rect><rect x=\"56\" y=\"150\" width=\"188\" height=\"26\" fill=\"#CBB291\"></rect><g fill=\"#C3A882\" stroke=\"#8C6338\" stroke-width=\"0.8\"><rect x=\"112\" y=\"156\" width=\"76\" height=\"5\"></rect><rect x=\"106\" y=\"161\" width=\"88\" height=\"5\"></rect><rect x=\"100\" y=\"166\" width=\"100\" height=\"5\"></rect><rect x=\"94\" y=\"171\" width=\"112\" height=\"5\"></rect></g><g fill=\"#EDE3D3\" stroke=\"#8C6338\" stroke-width=\"1\"><rect x=\"70\" y=\"146\" width=\"16\" height=\"4\"></rect><rect x=\"98.8\" y=\"146\" width=\"16\" height=\"4\"></rect><rect x=\"127.6\" y=\"146\" width=\"16\" height=\"4\"></rect><rect x=\"156.4\" y=\"146\" width=\"16\" height=\"4\"></rect><rect x=\"185.2\" y=\"146\" width=\"16\" height=\"4\"></rect><rect x=\"214\" y=\"146\" width=\"16\" height=\"4\"></rect><rect x=\"72\" y=\"86\" width=\"12\" height=\"60\"></rect><rect x=\"100.8\" y=\"86\" width=\"12\" height=\"60\"></rect><rect x=\"129.6\" y=\"86\" width=\"12\" height=\"60\"></rect><rect x=\"158.4\" y=\"86\" width=\"12\" height=\"60\"></rect><rect x=\"187.2\" y=\"86\" width=\"12\" height=\"60\"></rect><rect x=\"216\" y=\"86\" width=\"12\" height=\"60\"></rect><rect x=\"70\" y=\"80\" width=\"16\" height=\"6\"></rect><rect x=\"98.8\" y=\"80\" width=\"16\" height=\"6\"></rect><rect x=\"127.6\" y=\"80\" width=\"16\" height=\"6\"></rect><rect x=\"156.4\" y=\"80\" width=\"16\" height=\"6\"></rect><rect x=\"185.2\" y=\"80\" width=\"16\" height=\"6\"></rect><rect x=\"214\" y=\"80\" width=\"16\" height=\"6\"></rect></g><path d=\"M76 88V144M80 88V144M104.8 88V144M108.8 88V144M133.6 88V144M137.6 88V144M162.4 88V144M166.4 88V144M191.2 88V144M195.2 88V144M220 88V144M224 88V144\" stroke=\"#C9B08C\" stroke-width=\"0.8\"></path><rect x=\"62\" y=\"66\" width=\"176\" height=\"14\" fill=\"#D8C3A5\"></rect><path d=\"M58 66L150 28L242 66Z\" fill=\"#DCC8AE\"></path><path d=\"M76 62L150 34L224 62Z\" fill=\"#CBB291\"></path><path d=\"M58 66L150 28L242 66M56 66H244M62 80H238M52 150H248\" fill=\"none\" stroke=\"#8C6338\" stroke-width=\"2\"></path><path d=\"M62 73H238\" stroke=\"#8C6338\" stroke-width=\"0.8\"></path></svg>", "romanesque": "<svg class=\"plate-art\" viewBox=\"0 0 300 200\" width=\"100%\" height=\"100%\" preserveAspectRatio=\"xMidYMax slice\" style=\"display: block\" aria-hidden=\"true\">\n                    <defs>\n                      <pattern id=\"ma\" x=\"110\" y=\"84\" width=\"16\" height=\"14\" patternUnits=\"userSpaceOnUse\"><path d=\"M3 14V7A5 5 0 0 1 13 7V14\" fill=\"none\" stroke=\"#56703F\" stroke-width=\"1.6\"></path></pattern>\n                    </defs>\n                    <rect width=\"300\" height=\"200\" fill=\"#E3E8DD\"></rect>\n                    <rect y=\"176\" width=\"300\" height=\"24\" fill=\"#D5DCCB\"></rect>\n                    <path d=\"M132 54V16H168V54Z\" fill=\"#B4C1A2\"></path>\n                    <path d=\"M128 16L150 2L172 16Z\" fill=\"#9FAF8A\"></path>\n                    <path d=\"M44 176V112L104 92V176Z\" fill=\"#BFCAAF\"></path>\n                    <path d=\"M256 176V112L196 92V176Z\" fill=\"#BFCAAF\"></path>\n                    <path d=\"M104 176V76L150 40L196 76V176Z\" fill=\"#CBD5BC\"></path>\n                    <g fill=\"none\" stroke=\"#56703F\" stroke-width=\"1.6\"><path d=\"M44 112L104 92M256 112L196 92M104 76L150 40L196 76M104 104H196\"></path></g>\n                    <rect x=\"110\" y=\"84\" width=\"80\" height=\"14\" fill=\"url(#ma)\"></rect>\n                    <circle cx=\"150\" cy=\"62\" r=\"11\" fill=\"none\" stroke=\"#56703F\" stroke-width=\"1.6\"></circle>\n                    <circle cx=\"150\" cy=\"62\" r=\"7\" fill=\"#3E5131\"></circle>\n                    <path d=\"M120 176V148A30 30 0 0 1 180 148V176\" fill=\"none\" stroke=\"#56703F\" stroke-width=\"3\"></path>\n                    <path d=\"M123 176V148A27 27 0 0 1 177 148V176\" fill=\"none\" stroke=\"#56703F\" stroke-width=\"1.5\"></path>\n                    <path d=\"M126 176V148A24 24 0 0 1 174 148V176Z\" fill=\"#3E5131\"></path>\n                    <path d=\"M66 160V146A6 6 0 0 1 78 146V160Z\" fill=\"#3E5131\"></path>\n                    <path d=\"M222 160V146A6 6 0 0 1 234 146V160Z\" fill=\"#3E5131\"></path>\n                    <path d=\"M112 132V118A5 5 0 0 1 122 118V132Z\" fill=\"#3E5131\"></path>\n                    <path d=\"M178 132V118A5 5 0 0 1 188 118V132Z\" fill=\"#3E5131\"></path>\n                  </svg>", "gothic": "<svg class=\"plate-art\" viewBox=\"0 0 300 200\" width=\"100%\" height=\"100%\" preserveAspectRatio=\"xMidYMax slice\" style=\"display: block\" aria-hidden=\"true\">\n                    <rect width=\"300\" height=\"200\" fill=\"#E1E6F0\"></rect>\n                    <rect y=\"176\" width=\"300\" height=\"24\" fill=\"#D2D9E6\"></rect>\n                    <path d=\"M62 176V58H112V176Z\" fill=\"#C3CDE0\"></path>\n                    <path d=\"M188 176V58H238V176Z\" fill=\"#C3CDE0\"></path>\n                    <path d=\"M62 58L87 6L112 58Z\" fill=\"#B3BFD7\"></path>\n                    <path d=\"M188 58L213 6L238 58Z\" fill=\"#B3BFD7\"></path>\n                    <path d=\"M112 176V84L150 52L188 84V176Z\" fill=\"#CDD5E5\"></path>\n                    <g stroke=\"#3A5592\" stroke-width=\"1.5\" fill=\"none\"><path d=\"M62 84H112M188 84H238M62 136H112M188 136H238M112 84H188\"></path><path d=\"M87 6V58M213 6V58\"></path></g>\n                    <circle cx=\"150\" cy=\"106\" r=\"24\" fill=\"none\" stroke=\"#3A5592\" stroke-width=\"2\"></circle>\n                    <circle cx=\"150\" cy=\"106\" r=\"20\" fill=\"#263F78\"></circle>\n                    <g stroke=\"#CDD5E5\" stroke-width=\"1.5\"><path d=\"M150 86V126M130 106H170M136 92L164 120M164 92L136 120\"></path></g>\n                    <circle cx=\"150\" cy=\"106\" r=\"6\" fill=\"#CDD5E5\"></circle>\n                    <path d=\"M130 176V156A40 40 0 0 1 150 121.4A40 40 0 0 1 170 156V176\" fill=\"none\" stroke=\"#3A5592\" stroke-width=\"2\"></path>\n                    <path d=\"M136 176V156A28 28 0 0 1 150 131.8A28 28 0 0 1 164 156V176Z\" fill=\"#263F78\"></path>\n                    <path d=\"M77 176V160A20 20 0 0 1 87 142.7A20 20 0 0 1 97 160V176Z\" fill=\"#263F78\"></path>\n                    <path d=\"M203 176V160A20 20 0 0 1 213 142.7A20 20 0 0 1 223 160V176Z\" fill=\"#263F78\"></path>\n                    <path d=\"M74 124V100A10 10 0 0 1 79 91.3A10 10 0 0 1 84 100V124Z\" fill=\"#263F78\"></path>\n                    <path d=\"M90 124V100A10 10 0 0 1 95 91.3A10 10 0 0 1 100 100V124Z\" fill=\"#263F78\"></path>\n                    <path d=\"M200 124V100A10 10 0 0 1 205 91.3A10 10 0 0 1 210 100V124Z\" fill=\"#263F78\"></path>\n                    <path d=\"M216 124V100A10 10 0 0 1 221 91.3A10 10 0 0 1 226 100V124Z\" fill=\"#263F78\"></path>\n                  </svg>"};
+const CARD = item => `<a class="card" href="detail.html" style="display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E3E5E1; border-radius: 16px; overflow: hidden; color: #14181B; text-decoration: none">
+              <div style="position: relative; aspect-ratio: 3 / 2; max-width: 100%; overflow: hidden">${ART[item.style]}              </div>
+              <div style="padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+                  <span class="chip-${item.style}" style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase">
+                    <span class="dot-${item.style}" style="width: 7px; height: 7px; border-radius: 50%"></span>${item.styleLabel}
+                  </span>
+                  <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: #5A6268">${item.yearLabel}</span>
+                </div>
+                <h3 style="margin: 0; font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 23px; line-height: 1.12">${item.name}</h3>
+                <p style="margin: 0; color: #5A6268">${item.place} · ${item.centuryLabel}</p>
+              </div>
+            </a>`;
+const state = { q: '', style: '', country: '', century: '' };
+const $ = id => document.getElementById(id);
+DATA.forEach((b, i) => { b.c = centuryOf(b.y); });
+function render() {
+  const q = fold(state.q.trim());
+  const results = DATA.filter(b =>
+    (!q || fold(b.name).includes(q)) && (!state.style || b.style === state.style) &&
+    (!state.country || b.country === state.country) && (!state.century || String(b.c) === state.century));
+  const n = results.length, filtered = !!(state.q || state.style || state.country || state.century);
+  $('grid').innerHTML = results.map(b => CARD({
+    name: b.name, style: b.style, styleLabel: STYLES[b.style].label,
+    place: b.city + ', ' + b.country, centuryLabel: cname(b.c), yearLabel: yname(b)
+  })).join('');
+  $('results-wrap').hidden = n === 0;
+  $('empty').hidden = n !== 0;
+  $('clear-wrap').hidden = !filtered;
+  $('count').textContent = n + (n === 1 ? ' building' : ' buildings');
+  $('count-sub').textContent = filtered ? 'Matching your search and filters, oldest first' : 'A sample of the atlas, oldest first';
+  document.querySelectorAll('.tile').forEach(t => {
+    const on = (t.dataset.style === 'all' && !state.style) || t.dataset.style === state.style;
+    t.classList.toggle('on', on); t.setAttribute('aria-pressed', on);
+  });
+}
+$('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+$('country').addEventListener('change', e => { state.country = e.target.value; render(); });
+$('century').addEventListener('change', e => { state.century = e.target.value; render(); });
+$('search-form').addEventListener('submit', e => e.preventDefault());
+document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => { state.style = t.dataset.style === 'all' ? '' : t.dataset.style; render(); }));
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-clear]')) return;
+  Object.assign(state, { q: '', style: '', country: '', century: '' });
+  $('q').value = ''; $('country').value = ''; $('century').value = '';
+  render();
+});
+render();
+</script>
+</body>
+</html>
