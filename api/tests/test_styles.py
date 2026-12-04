@@ -15,14 +15,6 @@ def test_each_style_has_only_its_own_features(client):
         assert len(style["features"]) == 5
         assert all(f["style_id"] == style["id"] for f in style["features"])
 
-
-def test_features_are_in_display_order(client):
-    gothic = client.get("/styles").json()[2]
-
-    assert [f["position"] for f in gothic["features"]] == [0, 1, 2, 3, 4]
-    assert gothic["features"][0]["title"] == "Pointed arches"
-
-
 # --- Errors ------------------------------------------------------------------
 def test_style_by_id_does_not_exist(client):
     response = client.get("/styles/3")

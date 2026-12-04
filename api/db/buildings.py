@@ -3,7 +3,7 @@
 # and loops become SQL queries); the routers stay the same.
 from datetime import datetime
 
-from models.building import Building
+from models.entities.building import Building
 from utils.dates import century_of
 
 # --- Fake data (temporary, replaced by Postgres later) ---------------------

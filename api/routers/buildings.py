@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query
 
 from db import buildings as buildings_db
-from models.building import Building
+from models.entities.building import Building
 
 # prefix: every route in this file starts with /buildings
 # tags:   groups these routes together on the /docs page

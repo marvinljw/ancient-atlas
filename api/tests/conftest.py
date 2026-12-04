@@ -13,9 +13,9 @@ from fastapi.testclient import TestClient
 from db import buildings as buildings_db
 from db import styles as styles_db
 from main import app
-from models.building import Building
-from models.style import Style
-from models.style_feature import StyleFeature
+from models.entities.building import Building
+from models.entities.style import Style
+from models.entities.style_feature import StyleFeature
 
 
 # Test-only data: a copy of the sample buildings in db/buildings.py.

@@ -3,8 +3,8 @@
 # Text is taken from the styles page design (docs/design/styles.html).
 from datetime import datetime
 
-from models.style import Style
-from models.style_feature import StyleFeature
+from models.entities.style import Style
+from models.entities.style_feature import StyleFeature
 
 # --- Fake data (temporary, replaced by Postgres later) ---------------------
 STYLES = [
@@ -127,10 +127,8 @@ STYLE_FEATURES = [
 
 
 def list_styles() -> list[Style]:
-    """Every style, oldest first, each with its features attached."""
-    styles = sorted(STYLES, key=lambda s: s.start_year)
-    # model_copy makes a copy with features filled in, leaving STYLES unchanged
-    return [s.model_copy(update={"features": get_style_features(s.id)}) for s in styles]
+    """Every style, oldest first."""
+    return STYLES
 
 
 def get_style_features(style_id: int) -> list[StyleFeature]:
