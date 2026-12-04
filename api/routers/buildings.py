@@ -25,9 +25,9 @@ def list_buildings(
     return buildings_db.search_buildings(query, style_id, country, century)
 
 
-@router.get("/{building_id}")  # prefix + "/{building_id}" = GET /buildings/3
-def get_building(building_id: Annotated[int, Path(ge=1)]) -> Building:
-    building = buildings_db.get_building(building_id)
+@router.get("/{id}")  # prefix + "/{building_id}" = GET /buildings/3
+def get_building(id: Annotated[int, Path(ge=1)]) -> Building:
+    building = buildings_db.get_building(id)
     if building is None:
         raise HTTPException(status_code=404, detail="Building not found")
     return building
