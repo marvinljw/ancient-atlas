@@ -16,5 +16,4 @@ class BuildingSummaryResponse(BaseModel):
     year_built: int  # negative = BC; the card shows the century
     latitude: float  # map pins
     longitude: float
-    is_featured: bool = False
     hero_image: BuildingImage | None = None  # photo at position 0; None if no photos yet

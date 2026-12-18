@@ -74,7 +74,6 @@ CREATE TABLE buildings (
     architects    text[] NOT NULL DEFAULT '{}',      -- {'Jean de Chelles', 'Pierre de Montreuil'}
     latitude      numeric(9, 6) NOT NULL,
     longitude     numeric(9, 6) NOT NULL,
-    is_featured   boolean NOT NULL DEFAULT false,
     wikidata_id   text UNIQUE,                       -- 'Q2981'; lets the importer update, not duplicate
     wikipedia_url text,
     created_at    timestamptz NOT NULL DEFAULT now(),

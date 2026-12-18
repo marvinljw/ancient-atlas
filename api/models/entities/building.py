@@ -20,7 +20,6 @@ class Building(BaseModel):
     architects: list[str] = []
     latitude: float
     longitude: float
-    is_featured: bool = False
     wikidata_id: str | None = None  # 'Q2981'
     wikipedia_url: str | None = None
     created_at: datetime  # shown in Singapore time (+08:00)

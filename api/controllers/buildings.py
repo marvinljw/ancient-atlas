@@ -26,6 +26,16 @@ def list_buildings(
     return buildings_service.list_buildings(query, style_id, country, century)
 
 
+# Must come BEFORE "/{id}": FastAPI tries routes in order, and "/{id}" would
+# otherwise catch "featured" and reject it as a non-number (422).
+@router.get("/featured")  # GET /buildings/featured
+def get_featured_building() -> BuildingSummaryResponse:
+    building = buildings_service.get_featured_building()
+    if building is None:
+        raise HTTPException(status_code=404, detail="No buildings yet")
+    return building
+
+
 @router.get("/{id}")  # prefix + "/{id}" = GET /buildings/3
 def get_building(id: Annotated[int, Path(ge=1)]) -> BuildingDetailResponse:
     building = buildings_service.get_building(id)

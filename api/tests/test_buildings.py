@@ -1,7 +1,12 @@
 # Tests for controllers/buildings.py
 # Data comes from TEST_BUILDINGS in conftest.py, not the app's sample data.
+from datetime import date, timedelta
+
 import pytest
 
+from repositories import buildings as buildings_repo
+from services import buildings as buildings_service
+from tests.conftest import TEST_BUILDINGS
 from utils.dates import century_of
 
 
@@ -41,7 +46,6 @@ def test_list_hero_image_is_position_0(client):
 
 
 def test_list_hero_image_is_null_without_photos(client, monkeypatch):
-    from repositories import buildings as buildings_repo
     monkeypatch.setattr(buildings_repo, "BUILDING_IMAGES", [])  # no photos at all
 
     assert all(b["hero_image"] is None for b in client.get("/buildings").json())
@@ -96,6 +100,54 @@ def test_list_empty_query_returns_all(client):
 
     assert response.status_code == 200
     assert ids(response) == [1, 2, 3]
+
+
+# --- GET /buildings/featured -------------------------------------------------
+def test_featured_returns_a_building(client):
+    response = client.get("/buildings/featured")
+
+    assert response.status_code == 200  # not 422: route is declared before /{id}
+    assert response.json()["id"] in [1, 2, 3]
+    assert response.json()["hero_image"]["position"] == 0
+
+
+def featured_on(client, monkeypatch, day: date) -> int:
+    """The featured building id when 'today' is `day`."""
+    monkeypatch.setattr(buildings_service, "today_in_singapore", lambda: day)
+    return client.get("/buildings/featured").json()["id"]
+
+
+def test_featured_is_the_same_all_day(client, monkeypatch):
+    day = date(2026, 12, 18)
+
+    assert featured_on(client, monkeypatch, day) == featured_on(client, monkeypatch, day)
+
+
+def test_featured_rotates_daily(client, monkeypatch):
+    start = date(2026, 12, 18)
+
+    picks = [featured_on(client, monkeypatch, start + timedelta(days=n)) for n in range(3)]
+
+    assert sorted(picks) == [1, 2, 3]  # 3 days in a row = each building once
+
+
+def test_featured_works_with_id_gaps(client, monkeypatch):
+    # building 2 deleted: ids are 1 and 3, count is 2
+    monkeypatch.setattr(buildings_repo, "BUILDINGS", [TEST_BUILDINGS[0], TEST_BUILDINGS[2]])
+    start = date(2026, 12, 18)
+
+    picks = [featured_on(client, monkeypatch, start + timedelta(days=n)) for n in range(2)]
+
+    assert sorted(picks) == [1, 3]  # every day still finds a building
+
+
+def test_featured_404_when_no_buildings(client, monkeypatch):
+    monkeypatch.setattr(buildings_repo, "BUILDINGS", [])
+
+    response = client.get("/buildings/featured")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "No buildings yet"}
 
 
 # --- GET /buildings/{id} --------------------------------------------

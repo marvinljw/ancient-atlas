@@ -30,7 +30,6 @@ BUILDINGS = [
         architects=[],
         latitude=41.890278,
         longitude=12.492222,
-        is_featured=False,
         wikidata_id="Q10285",
         wikipedia_url="https://en.wikipedia.org/wiki/Colosseum",
         created_at=datetime(2026, 12, 3),
@@ -55,7 +54,6 @@ BUILDINGS = [
         architects=[],
         latitude=49.317222,
         longitude=8.4425,
-        is_featured=False,
         wikidata_id="Q22720",
         wikipedia_url="https://en.wikipedia.org/wiki/Speyer_Cathedral",
         created_at=datetime(2026, 12, 3),
@@ -80,7 +78,6 @@ BUILDINGS = [
         architects=["Jean de Chelles", "Pierre de Montreuil"],
         latitude=48.853,
         longitude=2.3498,
-        is_featured=True,
         wikidata_id="Q2981",
         wikipedia_url="https://en.wikipedia.org/wiki/Notre-Dame_de_Paris",
         created_at=datetime(2026, 12, 3),
@@ -139,6 +136,7 @@ BUILDING_FEATURES = [
 ]
 
 
+# --- Search (GET /buildings) ---------------------------------------------
 def matches(b: Building, query, style_id, country, century) -> bool:
     """True if the building passes every filter that was given."""
     return (
@@ -153,6 +151,7 @@ def search_buildings(query=None, style_id=None, country=None, century=None) -> l
     return [b for b in BUILDINGS if matches(b, query, style_id, country, century)]
 
 
+# --- One building (GET /buildings/{id}) ----------------------------------
 def get_building(building_id: int) -> Building | None:
     """The building with this id, or None if there isn't one."""
     for building in BUILDINGS:
@@ -161,21 +160,29 @@ def get_building(building_id: int) -> Building | None:
     return None
 
 
+# --- Building of the day (GET /buildings/featured) -----------------------
+def count_buildings() -> int:
+    """How many buildings there are.  SQL: SELECT count(*) FROM buildings"""
+    return len(BUILDINGS)
+
+
+def get_building_at(position: int) -> Building | None:
+    """The building at this position when sorted by id (0 = first), or None.
+
+    Position, not id: ids can have gaps (deleted rows), positions never do.
+    SQL: SELECT * FROM buildings ORDER BY id OFFSET position LIMIT 1
+    """
+    by_id = sorted(BUILDINGS, key=lambda b: b.id)
+    if 0 <= position < len(by_id):
+        return by_id[position]
+    return None
+
+
+# --- Photos --------------------------------------------------------------
 def get_images(building_id: int) -> list[BuildingImage]:
     """Photos of one building, hero photo (position 0) first."""
     images = [i for i in BUILDING_IMAGES if i.building_id == building_id]
     return sorted(images, key=lambda i: i.position)
-
-
-def get_heights(building_id: int) -> list[BuildingHeight]:
-    """Heights of one building, tallest first."""
-    heights = [h for h in BUILDING_HEIGHTS if h.building_id == building_id]
-    return sorted(heights, key=lambda h: h.height, reverse=True)
-
-
-def get_features(building_id: int) -> list[BuildingFeature]:
-    """Key features of one building, in the order they were added."""
-    return [f for f in BUILDING_FEATURES if f.building_id == building_id]
 
 
 def get_hero_image(building_id: int) -> BuildingImage | None:
@@ -184,3 +191,16 @@ def get_hero_image(building_id: int) -> BuildingImage | None:
         if image.building_id == building_id and image.position == 0:
             return image
     return None
+
+
+# --- Heights -------------------------------------------------------------
+def get_heights(building_id: int) -> list[BuildingHeight]:
+    """Heights of one building, tallest first."""
+    heights = [h for h in BUILDING_HEIGHTS if h.building_id == building_id]
+    return sorted(heights, key=lambda h: h.height, reverse=True)
+
+
+# --- Key features --------------------------------------------------------
+def get_features(building_id: int) -> list[BuildingFeature]:
+    """Key features of one building, in the order they were added."""
+    return [f for f in BUILDING_FEATURES if f.building_id == building_id]

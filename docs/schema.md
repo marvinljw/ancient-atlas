@@ -53,7 +53,6 @@ erDiagram
     text_array architects
     numeric latitude
     numeric longitude
-    boolean is_featured
     text wikidata_id UK
     text wikipedia_url
     timestamptz created_at

@@ -25,7 +25,6 @@ class BuildingDetailResponse(BaseModel):
     architects: list[str] = []
     latitude: float
     longitude: float
-    is_featured: bool = False
     wikidata_id: str | None = None
     wikipedia_url: str | None = None
     created_at: datetime
