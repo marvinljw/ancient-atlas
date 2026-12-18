@@ -1,4 +1,4 @@
-# Tests for routers/styles.py
+# Tests for controllers/styles.py
 # Data comes from TEST_STYLES / TEST_STYLE_FEATURES in conftest.py.
 
 

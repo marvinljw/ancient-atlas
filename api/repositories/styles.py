@@ -1,4 +1,4 @@
-# Data access for styles. Routers call these functions and never touch
+# Repository: data access for styles. Controllers call these functions and never touch
 # the data directly. When Postgres arrives, only this file changes.
 # Text is taken from the styles page design (docs/design/styles.html).
 from datetime import datetime

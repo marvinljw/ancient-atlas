@@ -10,15 +10,15 @@ from datetime import datetime
 import pytest
 from fastapi.testclient import TestClient
 
-from db import buildings as buildings_db
-from db import styles as styles_db
+from repositories import buildings as buildings_repo
+from repositories import styles as styles_repo
 from main import app
 from models.entities.building import Building
 from models.entities.style import Style
 from models.entities.style_feature import StyleFeature
 
 
-# Test-only data: a copy of the sample buildings in db/buildings.py.
+# Test-only data: a copy of the sample buildings in repositories/buildings.py.
 # It's a copy (not an import) on purpose, so editing the sample data
 # can't break the tests.
 TEST_BUILDINGS = [
@@ -100,7 +100,7 @@ TEST_BUILDINGS = [
 ]
 
 
-# Copy of the sample styles in db/styles.py (same reason as above).
+# Copy of the sample styles in repositories/styles.py (same reason as above).
 TEST_STYLES = [
     Style(
         id=1,
@@ -228,7 +228,7 @@ def client(monkeypatch):
     and puts the real data back afterwards.
     """
     # TO DO, postgres has no buildings
-    monkeypatch.setattr(buildings_db, "BUILDINGS", TEST_BUILDINGS)
-    monkeypatch.setattr(styles_db, "STYLES", TEST_STYLES)
-    monkeypatch.setattr(styles_db, "STYLE_FEATURES", TEST_STYLE_FEATURES)
+    monkeypatch.setattr(buildings_repo, "BUILDINGS", TEST_BUILDINGS)
+    monkeypatch.setattr(styles_repo, "STYLES", TEST_STYLES)
+    monkeypatch.setattr(styles_repo, "STYLE_FEATURES", TEST_STYLE_FEATURES)
     return TestClient(app)

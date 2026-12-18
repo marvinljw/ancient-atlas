@@ -1,4 +1,4 @@
-# Tests for routers/health.py
+# Tests for controllers/health.py
 
 # --- GET /health -------------------------------------------------------------
 def test_health_returns_ok(client):

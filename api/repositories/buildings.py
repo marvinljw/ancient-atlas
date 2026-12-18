@@ -1,6 +1,6 @@
-# Data access for buildings. Routers call these functions and never touch
+# Repository: data access for buildings. Controllers call these functions and never touch
 # the data directly. When Postgres arrives, only this file changes (the list
-# and loops become SQL queries); the routers stay the same.
+# and loops become SQL queries); the controllers stay the same.
 from datetime import datetime
 
 from models.entities.building import Building

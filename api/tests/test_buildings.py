@@ -1,4 +1,4 @@
-# Tests for routers/buildings.py
+# Tests for controllers/buildings.py
 # Data comes from TEST_BUILDINGS in conftest.py, not the app's sample data.
 import pytest
 
