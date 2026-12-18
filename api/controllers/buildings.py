@@ -2,8 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query
 
-from repositories import buildings as buildings_repo
 from models.entities.building import Building
+from services import buildings as buildings_service
 
 # prefix: every route in this file starts with /buildings
 # tags:   groups these routes together on the /docs page
@@ -22,12 +22,12 @@ def list_buildings(
 ) -> list[Building]:
     if century == 0:  # no rule for "not equal to", so check it by hand
         raise HTTPException(status_code=422, detail="century cannot be 0")
-    return buildings_repo.search_buildings(query, style_id, country, century)
+    return buildings_service.list_buildings(query, style_id, country, century)
 
 
 @router.get("/{id}")  # prefix + "/{id}" = GET /buildings/3
 def get_building(id: Annotated[int, Path(ge=1)]) -> Building:
-    building = buildings_repo.get_building(id)
+    building = buildings_service.get_building(id)
     if building is None:
         raise HTTPException(status_code=404, detail="Building not found")
     return building
