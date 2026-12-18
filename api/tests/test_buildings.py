@@ -18,12 +18,33 @@ def test_list_returns_all_buildings(client):
     assert ids(response) == [1, 2, 3]
 
 
-def test_list_items_have_building_fields(client):
+def test_list_items_have_card_fields(client):
     building = client.get("/buildings").json()[0]
 
     for field in ["id", "style_id", "name", "city", "country", "year_built",
-                  "latitude", "longitude", "created_at", "updated_at"]:
+                  "latitude", "longitude", "hero_image"]:
         assert field in building
+
+
+def test_list_items_leave_out_detail_fields(client):
+    building = client.get("/buildings").json()[0]
+
+    for field in ["history", "architects", "images", "heights", "features"]:
+        assert field not in building  # only on GET /buildings/{id}
+
+
+def test_list_hero_image_is_position_0(client):
+    building = client.get("/buildings").json()[0]  # Colosseum has 2 photos
+
+    assert building["hero_image"]["position"] == 0
+    assert building["hero_image"]["building_id"] == building["id"]
+
+
+def test_list_hero_image_is_null_without_photos(client, monkeypatch):
+    from repositories import buildings as buildings_repo
+    monkeypatch.setattr(buildings_repo, "BUILDING_IMAGES", [])  # no photos at all
+
+    assert all(b["hero_image"] is None for b in client.get("/buildings").json())
 
 
 @pytest.mark.parametrize(

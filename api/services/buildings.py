@@ -2,12 +2,19 @@
 # these call the repository and turn its entities (table rows) into DTOs.
 # No HTTP here (no status codes, no HTTPException): that stays in the controller.
 from models.dto.building_detail_response import BuildingDetailResponse
-from models.entities.building import Building
+from models.dto.building_summary_response import BuildingSummaryResponse
 from repositories import buildings as buildings_repo
 
 
-def list_buildings(query=None, style_id=None, country=None, century=None) -> list[Building]:
-    return buildings_repo.search_buildings(query, style_id, country, century)
+def list_buildings(query=None, style_id=None, country=None, century=None) -> list[BuildingSummaryResponse]:
+    """Buildings matching the filters, each with only its hero photo (not the full gallery)."""
+    return [
+        BuildingSummaryResponse(
+            **building.model_dump(include=set(BuildingSummaryResponse.model_fields)),
+            hero_image=buildings_repo.get_hero_image(building.id),
+        )
+        for building in buildings_repo.search_buildings(query, style_id, country, century)
+    ]
 
 
 def get_building(building_id: int) -> BuildingDetailResponse | None:

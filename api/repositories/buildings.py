@@ -176,3 +176,11 @@ def get_heights(building_id: int) -> list[BuildingHeight]:
 def get_features(building_id: int) -> list[BuildingFeature]:
     """Key features of one building, in the order they were added."""
     return [f for f in BUILDING_FEATURES if f.building_id == building_id]
+
+
+def get_hero_image(building_id: int) -> BuildingImage | None:
+    """The building's hero photo (position 0), or None if it has no photos."""
+    for image in BUILDING_IMAGES:
+        if image.building_id == building_id and image.position == 0:
+            return image
+    return None
