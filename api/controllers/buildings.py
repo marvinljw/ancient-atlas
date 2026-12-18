@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query
 
+from models.dto.building_detail_response import BuildingDetailResponse
 from models.entities.building import Building
 from services import buildings as buildings_service
 
@@ -26,7 +27,7 @@ def list_buildings(
 
 
 @router.get("/{id}")  # prefix + "/{id}" = GET /buildings/3
-def get_building(id: Annotated[int, Path(ge=1)]) -> Building:
+def get_building(id: Annotated[int, Path(ge=1)]) -> BuildingDetailResponse:
     building = buildings_service.get_building(id)
     if building is None:
         raise HTTPException(status_code=404, detail="Building not found")

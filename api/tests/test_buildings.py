@@ -77,7 +77,7 @@ def test_list_empty_query_returns_all(client):
     assert ids(response) == [1, 2, 3]
 
 
-# --- GET /buildings/{building_id} --------------------------------------------
+# --- GET /buildings/{id} --------------------------------------------
 def test_get_building(client):
     response = client.get("/buildings/3")
 
@@ -85,7 +85,40 @@ def test_get_building(client):
     assert response.json()["name"] == "Notre-Dame de Paris"
 
 
-# --- GET /buildings/{building_id}: errors ------------------------------------
+def test_get_building_includes_child_lists(client):
+    body = client.get("/buildings/3").json()
+
+    assert {"images", "heights", "features"} <= body.keys()
+    # every child row belongs to this building
+    for key in ("images", "heights", "features"):
+        assert all(row["building_id"] == 3 for row in body[key])
+
+
+def test_get_building_images_hero_first(client):
+    images = client.get("/buildings/1").json()["images"]
+
+    assert [i["position"] for i in images] == [0, 1]
+
+
+def test_get_building_heights_tallest_first(client):
+    heights = client.get("/buildings/3").json()["heights"]
+
+    assert [(h["height"], h["part"]) for h in heights] == [(90, "spire"), (69, "tower")]
+    assert heights[0]["end_date"] == "2019-04-15"  # the spire burned
+
+
+def test_get_building_features_by_source(client):
+    assert {f["source"] for f in client.get("/buildings/3").json()["features"]} == {"wikidata"}
+    assert {f["source"] for f in client.get("/buildings/1").json()["features"]} == {"ai"}
+
+
+def test_get_building_without_heights_returns_empty_list(client):
+    body = client.get("/buildings/2").json()
+
+    assert body["heights"] == []  # empty list, not missing or null
+
+
+# --- GET /buildings/{id}: errors ------------------------------------
 def test_get_building_not_found(client):
     response = client.get("/buildings/99")
 

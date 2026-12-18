@@ -5,7 +5,7 @@
 #   known test rows, run the API against it, then wipe it. That also tests the
 #   SQL itself, which this mocked data can't. Keep these mocked unit tests too:
 #   they're fast and need no database.
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,6 +14,9 @@ from repositories import buildings as buildings_repo
 from repositories import styles as styles_repo
 from main import app
 from models.entities.building import Building
+from models.entities.building_feature import BuildingFeature
+from models.entities.building_height import BuildingHeight
+from models.entities.building_image import BuildingImage
 from models.entities.style import Style
 from models.entities.style_feature import StyleFeature
 
@@ -98,6 +101,59 @@ TEST_BUILDINGS = [
         updated_at=datetime(2026, 12, 3),
     ),
 ]
+
+
+# Copies of the child rows in repositories/buildings.py (same reason as above).
+# Photos: real Wikimedia Commons files (the building's Wikidata image, P18).
+# position 0 = hero photo.
+TEST_BUILDING_IMAGES = [
+    BuildingImage(id=1, building_id=1, position=0,
+                  url="https://upload.wikimedia.org/wikipedia/commons/d/de/Colosseo_2020.jpg",
+                  caption="Exterior", author="FeaturedPics", licence="CC BY-SA 4.0"),
+    BuildingImage(id=2, building_id=1, position=1,
+                  url="https://upload.wikimedia.org/wikipedia/commons/f/f5/Panoramic_photograph_of_interior_of_Colosseum.jpg",
+                  caption="Interior", author="ThePhotografer", licence="CC BY-SA 4.0"),
+    BuildingImage(id=3, building_id=2, position=0,
+                  url="https://upload.wikimedia.org/wikipedia/commons/0/06/Speyer-Dom-01-Suedseite_vom_Technikmuseum-gje.jpg",
+                  caption="South side", author="Gerd Eichmann", licence="CC BY-SA 4.0"),
+    BuildingImage(id=4, building_id=2, position=1,
+                  url="https://upload.wikimedia.org/wikipedia/commons/4/40/Aerial_image_of_the_Speyer_Cathedral_%28view_from_the_southwest%29_%28cropped%29.jpg",
+                  caption="Aerial view from the southwest", author="Carsten Steger", licence="CC BY-SA 4.0"),
+    BuildingImage(id=5, building_id=3, position=0,
+                  url="https://upload.wikimedia.org/wikipedia/commons/a/af/Notre-Dame_de_Paris_2013-07-24.jpg",
+                  caption="West facade", author="P e z i", licence="CC BY-SA 3.0"),
+]
+
+# Heights from Wikidata (P2048). Speyer has none here on purpose: the detail
+# page must cope with an empty list.
+TEST_BUILDING_HEIGHTS = [
+    BuildingHeight(id=1, building_id=1, height=48),                 # whole building
+    BuildingHeight(id=2, building_id=3, height=69, part="tower"),
+    BuildingHeight(id=3, building_id=3, height=90, part="spire",
+                   end_date=date(2019, 4, 15)),                     # burned in the fire
+]
+
+# Key features. Notre-Dame has Wikidata parts (P527), so source="wikidata".
+# The Colosseum and Speyer have none, so they get AI-drafted ones.
+TEST_BUILDING_FEATURES = [
+    BuildingFeature(id=1, building_id=1, source="ai", title="Arena and hypogeum",
+                    description="A sand-covered wooden floor over tunnels where animals and fighters waited."),
+    BuildingFeature(id=2, building_id=1, source="ai", title="Three orders of columns",
+                    description="Doric, Ionic and Corinthian half-columns on the outer wall, one order per level."),
+    BuildingFeature(id=3, building_id=2, source="ai", title="Imperial crypt",
+                    description="One of the largest Romanesque crypts, burial place of eight emperors and kings."),
+    BuildingFeature(id=4, building_id=2, source="ai", title="Groin-vaulted nave",
+                    description="Among the earliest large stone vaults over a nave in Europe."),
+    BuildingFeature(id=5, building_id=3, source="wikidata", wikidata_id="Q63168906",
+                    title="South rose window", description="rose window"),
+    BuildingFeature(id=6, building_id=3, source="wikidata", wikidata_id="Q63169252",
+                    title="Gargoyles"),                             # Wikidata has no description
+    BuildingFeature(id=7, building_id=3, source="wikidata", wikidata_id="Q63170328",
+                    title="Spire", description="spire of the cathedral of Notre-Dame de Paris"),
+    BuildingFeature(id=8, building_id=3, source="wikidata", wikidata_id="Q63339908",
+                    title="Portal of the Last Judgement"),
+]
+
 
 
 # Copy of the sample styles in repositories/styles.py (same reason as above).
@@ -229,6 +285,9 @@ def client(monkeypatch):
     """
     # TO DO, postgres has no buildings
     monkeypatch.setattr(buildings_repo, "BUILDINGS", TEST_BUILDINGS)
+    monkeypatch.setattr(buildings_repo, "BUILDING_IMAGES", TEST_BUILDING_IMAGES)
+    monkeypatch.setattr(buildings_repo, "BUILDING_HEIGHTS", TEST_BUILDING_HEIGHTS)
+    monkeypatch.setattr(buildings_repo, "BUILDING_FEATURES", TEST_BUILDING_FEATURES)
     monkeypatch.setattr(styles_repo, "STYLES", TEST_STYLES)
     monkeypatch.setattr(styles_repo, "STYLE_FEATURES", TEST_STYLE_FEATURES)
     return TestClient(app)
