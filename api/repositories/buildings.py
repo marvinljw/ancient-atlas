@@ -166,6 +166,48 @@ def count_matching(query=None, style_id=None, country=None, century=None) -> int
     return sum(1 for b in BUILDINGS if matches(b, query, style_id, country, century))
 
 
+# --- Catalog (GET /filters, GET /stats) ---------------------------------
+def list_countries() -> list[str]:
+    """Every country that has a building, A to Z, no duplicates.
+
+    SQL: SELECT DISTINCT country FROM buildings ORDER BY country
+    """
+    return sorted({b.country for b in BUILDINGS})
+
+
+def list_centuries() -> list[int]:
+    """Every century that has a building, oldest first, no duplicates.
+
+    SQL: SELECT DISTINCT <century of year_built> FROM buildings ORDER BY 1
+    """
+    return sorted({century_of(b.year_built) for b in BUILDINGS})
+
+
+def count_countries() -> int:
+    """How many different countries have buildings.
+
+    SQL: SELECT count(DISTINCT country) FROM buildings
+    """
+    return len({b.country for b in BUILDINGS})
+
+
+def get_year_span() -> tuple[int | None, int | None]:
+    """(earliest, latest) year_built, or (None, None) if there are no buildings.
+
+    SQL: SELECT min(year_built), max(year_built) FROM buildings
+    """
+    years = [b.year_built for b in BUILDINGS]
+    return (min(years), max(years)) if years else (None, None)
+
+
+def get_last_updated() -> datetime | None:
+    """The newest updated_at of any building, or None if there are none.
+
+    SQL: SELECT max(updated_at) FROM buildings
+    """
+    return max((b.updated_at for b in BUILDINGS), default=None)
+
+
 # --- One building (GET /buildings/{id}) ----------------------------------
 def get_building(building_id: int) -> Building | None:
     """The building with this id, or None if there isn't one."""

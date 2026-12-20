@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from controllers import buildings, health, styles
+from controllers import buildings, catalog, health, styles
 
 app = FastAPI(title="Ancient Atlas API")
 
@@ -8,3 +8,4 @@ app = FastAPI(title="Ancient Atlas API")
 app.include_router(health.router)
 app.include_router(buildings.router)
 app.include_router(styles.router)
+app.include_router(catalog.router)

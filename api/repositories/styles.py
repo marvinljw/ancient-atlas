@@ -131,6 +131,11 @@ def list_styles() -> list[Style]:
     return STYLES
 
 
+def count_styles() -> int:
+    """How many styles there are.  SQL: SELECT count(*) FROM styles"""
+    return len(STYLES)
+
+
 def get_style_features(style_id: int) -> list[StyleFeature]:
     """A style's key features, in display order."""
     features = [f for f in STYLE_FEATURES if f.style_id == style_id]
