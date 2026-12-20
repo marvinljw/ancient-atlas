@@ -12,8 +12,9 @@ understanding, not just working code.
 ## Current status
 
 - **Phase:** 1 — Containerise (local only, no AWS yet)
-- **Step:** <!-- update me: e.g. "API alone" / "add database" / "add frontend" / "add importer" -->
-- **Next:** <!-- update me -->
+- **Step:** API alone. All home and detail page endpoints work locally with fake data
+  (`api/repositories/`), 78 tests passing. `db/schema.sql` is written but never run yet.
+- **Next:** Dockerfile for the API, then add Postgres to Compose and replace the fake data with SQL.
 
 ## Stack
 
@@ -43,15 +44,21 @@ understanding, not just working code.
 
 **Out of scope for now:** user accounts, logins, favourites.
 
-## API endpoints (planned)
+## API endpoints
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/health` | Health check |
-| GET | `/buildings?q=&style=&country=&century=` | Search and filter |
-| GET | `/buildings/{id}` | One building |
-| GET | `/styles` | List of styles (for the filter dropdown) |
-| POST | `/internal/buildings` | Used only by the importer |
+| Method | Path | Purpose | Status |
+|---|---|---|---|
+| GET | `/health` | Health check | ✅ |
+| GET | `/buildings?query=&style_id=&country=&century=&page=` | Search and filter; 24 per page (fixed), oldest first; each card has its hero photo | ✅ |
+| GET | `/buildings/featured` | Building of the day (rotates daily, Singapore date) | ✅ |
+| GET | `/buildings/{id}` | One building with photos, heights and key features | ✅ |
+| GET | `/styles` | Styles with their key features (styles page) | ✅ |
+| GET | `/filters` | Filter bar options: styles, countries, centuries | ✅ |
+| GET | `/stats` | Home page stats: counts, year span, last updated | ✅ |
+| POST | `/internal/buildings` | Used only by the importer | Planned |
+
+Search details: `query` ignores case and accents (`fold()`); `country` is an exact match
+(values come from `/filters`); `century` is negative for BC and never 0.
 
 ## Services
 
@@ -75,17 +82,40 @@ ancient-atlas/
 ├── README.md
 ├── docs/progress-log.md
 ├── frontend/           # React + Vite, Dockerfile
-├── api/                # FastAPI, Dockerfile, tests/
+├── api/                # FastAPI, Dockerfile (planned)
+│   ├── main.py
+│   ├── controllers/    # HTTP only: params, validation, status codes
+│   ├── services/       # logic: builds DTOs, combines repositories
+│   ├── repositories/   # data access only (fake data now, SQL later)
+│   ├── models/
+│   │   ├── entities/   # one class per table, fields match the columns
+│   │   └── dto/        # API response shapes (file name = class name)
+│   ├── utils/
+│   └── tests/          # pytest; conftest.py swaps in TEST_ data with monkeypatch
 ├── importer/           # Python worker, Dockerfile
-└── db/seed.sql         # ~30 buildings, 10 per style
+└── db/
+    ├── schema.sql      # tables, checks, indexes (diagram: docs/schema.md)
+    └── seed.sql        # ~30 buildings, 10 per style (planned)
 ```
 
-## Data model (buildings)
+Request flow: controller → service → repository. Repositories never call each other;
+services may use several.
 
-`id, name, style (roman | romanesque | gothic), country, city, year_built, century,
-description, latitude, longitude, image_url, image_licence`
+## Data model
 
-Images are links (Wikimedia Commons), never stored in the database.
+Source of truth: `db/schema.sql`; diagram and notes in `docs/schema.md`.
+
+| Table | Holds |
+|---|---|
+| `styles` | roman / romanesque / gothic: period (`start_year`, `end_year`) and styles-page text |
+| `style_features` | 5 key features per style, ordered by `position` |
+| `buildings` | name, `search_name` (generated, for search), type, substyle, summary, history, city, country, `year_built`, `is_year_built_approx`, materials, architects, latitude, longitude, `wikidata_id`, `wikipedia_url` |
+| `building_images` | photos; `position` 0 = hero photo |
+| `building_heights` | heights per part (tower, spire), with `end_date` if no longer true |
+| `building_features` | key parts, from Wikidata (P527) or AI-drafted (`source`) |
+
+- Years are integers, negative = BC, never 0. Century is computed, not stored.
+- Images are links (Wikimedia Commons), never stored in the database.
 
 ## Commands
 
@@ -95,7 +125,15 @@ docker compose down -v           # stop and wipe the database volume
 docker compose logs -f api       # follow one service's logs
 docker compose ps                # check health status
 ```
-<!-- add test / lint commands here once they exist -->
+
+API on its own (no Docker yet), from `api/`:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+uvicorn main:app --reload        # http://localhost:8000/docs
+pytest -v                        # run the tests
+```
 
 ## Conventions
 
