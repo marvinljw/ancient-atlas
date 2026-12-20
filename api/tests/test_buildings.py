@@ -8,6 +8,7 @@ from repositories import buildings as buildings_repo
 from services import buildings as buildings_service
 from tests.conftest import TEST_BUILDINGS
 from utils.dates import century_of
+from utils.text import fold
 
 
 def ids(response):
@@ -138,6 +139,30 @@ def test_approx_year_flag_reaches_list_and_detail(client, monkeypatch):
     listed = client.get("/buildings").json()["items"]
     assert [b["is_year_built_approx"] for b in listed] == [True, False, False]
     assert client.get("/buildings/1").json()["is_year_built_approx"] is True
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["carree", "CARREE", "Carrée", "carrée", "maison carree"],
+)
+def test_search_ignores_accents_and_case(client, monkeypatch, query):
+    accented = TEST_BUILDINGS[0].model_copy(update={"id": 4, "name": "Maison Carrée"})
+    monkeypatch.setattr(buildings_repo, "BUILDINGS", TEST_BUILDINGS + [accented])
+
+    assert ids(client.get("/buildings", params={"query": query})) == [4]
+
+
+def test_search_accented_query_finds_plain_name(client):
+    # the user types an accent the stored name doesn't have
+    assert ids(client.get("/buildings", params={"query": "nötre"})) == [3]
+
+
+@pytest.mark.parametrize(
+    "text, folded",
+    [("Carrée", "carree"), ("NÎMES", "nimes"), ("Straße", "strasse"), ("plain", "plain")],
+)
+def test_fold(text, folded):
+    assert fold(text) == folded
 
 
 # --- GET /buildings: errors --------------------------------------------------
