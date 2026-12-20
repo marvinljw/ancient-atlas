@@ -14,6 +14,7 @@ class BuildingSummaryResponse(BaseModel):
     city: str
     country: str
     year_built: int  # negative = BC; the card shows the century
+    is_year_built_approx: bool = False  # true = shown as "c. 128"
     latitude: float  # map pins
     longitude: float
     hero_image: BuildingImage | None = None  # photo at position 0; None if no photos yet

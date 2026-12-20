@@ -27,7 +27,7 @@ def test_list_items_have_card_fields(client):
     building = client.get("/buildings").json()["items"][0]
 
     for field in ["id", "style_id", "name", "city", "country", "year_built",
-                  "latitude", "longitude", "hero_image"]:
+                  "is_year_built_approx", "latitude", "longitude", "hero_image"]:
         assert field in building
 
 
@@ -128,6 +128,16 @@ def test_list_no_matches_has_zero_pages(client):
     body = client.get("/buildings", params={"query": "zzz"}).json()
 
     assert (body["total"], body["total_pages"], body["items"]) == (0, 0, [])
+
+
+def test_approx_year_flag_reaches_list_and_detail(client, monkeypatch):
+    # Pantheon-style date: only roughly known
+    approx = TEST_BUILDINGS[0].model_copy(update={"is_year_built_approx": True})
+    monkeypatch.setattr(buildings_repo, "BUILDINGS", [approx] + TEST_BUILDINGS[1:])
+
+    listed = client.get("/buildings").json()["items"]
+    assert [b["is_year_built_approx"] for b in listed] == [True, False, False]
+    assert client.get("/buildings/1").json()["is_year_built_approx"] is True
 
 
 # --- GET /buildings: errors --------------------------------------------------

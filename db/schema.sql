@@ -70,6 +70,7 @@ CREATE TABLE buildings (
     city          text NOT NULL,
     country       text NOT NULL,
     year_built    integer NOT NULL,                  -- negative = BC
+    is_year_built_approx boolean NOT NULL DEFAULT false, -- true = date only roughly known, shown as "c. 128"
     materials     text[] NOT NULL DEFAULT '{}',      -- {'limestone'}
     architects    text[] NOT NULL DEFAULT '{}',      -- {'Jean de Chelles', 'Pierre de Montreuil'}
     latitude      numeric(9, 6) NOT NULL,

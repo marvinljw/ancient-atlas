@@ -49,6 +49,7 @@ erDiagram
     text city
     text country
     integer year_built
+    boolean is_year_built_approx
     text_array materials
     text_array architects
     numeric latitude
@@ -93,5 +94,6 @@ erDiagram
 - **PK** primary key · **FK** foreign key · **UK** unique
 - `text_array` = Postgres `text[]` (a list of strings)
 - `year_built`, `start_year`, `end_year`: negative = BC
+- `is_year_built_approx`: true when Wikidata marks the date as circa, a range, or less precise than a year; the page shows "c. 128"
 - `building_heights`: Wikidata can list several heights per building (towers, spire)
 - `building_features`: from Wikidata parts (P527) when available, otherwise AI-drafted (`source = 'ai'`)

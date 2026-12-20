@@ -21,6 +21,7 @@ class BuildingDetailResponse(BaseModel):
     city: str
     country: str
     year_built: int  # negative = BC
+    is_year_built_approx: bool = False  # true = shown as "c. 128"
     materials: list[str] = []
     architects: list[str] = []
     latitude: float
