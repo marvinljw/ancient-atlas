@@ -3,6 +3,22 @@
 -- /docker-entrypoint-initdb.d run in alphabetical order: schema.sql, then seed.sql).
 
 
+-- Extensions for building search (both ship with Postgres).
+--   unaccent: strips accents, so "carree" can find "Maison Carrée"
+--   pg_trgm:  trigram indexes, so LIKE '%carree%' can use an index
+CREATE EXTENSION IF NOT EXISTS unaccent;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+
+-- Lowercase and strip accents: fold('Maison Carrée') = 'maison carree'.
+-- Same idea as fold() in api/utils/text.py. Wrapped in our own function
+-- because a generated column only accepts IMMUTABLE functions, and
+-- unaccent() isn't marked as one.
+CREATE FUNCTION fold(text) RETURNS text AS $$
+    SELECT lower(public.unaccent('public.unaccent', $1))
+$$ LANGUAGE sql IMMUTABLE;
+
+
 -- Keeps updated_at current: runs before every UPDATE on tables that use it.
 CREATE FUNCTION set_updated_at() RETURNS trigger AS $$
 BEGIN
@@ -36,6 +52,7 @@ CREATE TABLE styles (
     updated_at        timestamptz NOT NULL DEFAULT now(),
 
     CHECK (name = lower(name)),
+    CHECK (start_year <> 0 AND end_year <> 0),        -- no year 0: 1 BC is followed by AD 1
     CHECK (end_year >= start_year)
 );
 
@@ -52,6 +69,7 @@ CREATE TABLE style_features (
     description text NOT NULL,
     position    integer NOT NULL,                    -- display order, 0 first
 
+    CHECK (position >= 0),
     UNIQUE (style_id, position)
 );
 
@@ -62,7 +80,8 @@ CREATE TABLE style_features (
 CREATE TABLE buildings (
     id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     style_id      integer NOT NULL REFERENCES styles (id),  -- can't delete a style that still has buildings
-    name          text NOT NULL,
+    name          text NOT NULL,                     -- shown on pages: 'Maison Carrée'
+    search_name   text GENERATED ALWAYS AS (fold(name)) STORED,  -- search only: 'maison carree'; Postgres keeps it in sync
     building_type text,                              -- 'cathedral', 'amphitheatre', ...
     substyle      text,                              -- 'French Gothic'
     summary       text,                              -- one-line intro
@@ -80,6 +99,7 @@ CREATE TABLE buildings (
     created_at    timestamptz NOT NULL DEFAULT now(),
     updated_at    timestamptz NOT NULL DEFAULT now(),
 
+    CHECK (year_built <> 0),                          -- no year 0: 1 BC is followed by AD 1
     CHECK (latitude  BETWEEN -90  AND 90),
     CHECK (longitude BETWEEN -180 AND 180),
     CHECK (wikidata_id ~ '^Q[0-9]+$')
@@ -95,6 +115,10 @@ CREATE INDEX buildings_style_id_idx   ON buildings (style_id);
 CREATE INDEX buildings_country_idx    ON buildings (country);
 CREATE INDEX buildings_year_built_idx ON buildings (year_built);
 
+-- Name search: WHERE search_name LIKE '%' || fold(:query) || '%'
+-- A normal index can't help with a leading '%'; a trigram (GIN) index can.
+CREATE INDEX buildings_search_name_idx ON buildings USING gin (search_name gin_trgm_ops);
+
 
 -- Photos of a building. position 0 = hero photo (detail page and browse card).
 CREATE TABLE building_images (
@@ -106,6 +130,7 @@ CREATE TABLE building_images (
     licence     text,
     position    integer NOT NULL,
 
+    CHECK (position >= 0),                            -- 0 = hero photo, nothing sorts before it
     UNIQUE (building_id, position)
 );
 
