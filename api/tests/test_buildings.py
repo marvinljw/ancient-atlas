@@ -60,7 +60,8 @@ def test_list_hero_image_is_null_without_photos(client, monkeypatch):
         ({"query": "cathedral"}, [2]),  # searches the name only
         ({"query": "e"}, [1, 2, 3]),  # several matches
         ({"style_id": 1}, [1]),
-        ({"country": "italy"}, [1]),  # case-insensitive
+        ({"country": "Italy"}, [1]),  # exact value from the /filters dropdown
+        ({"country": "italy"}, []),  # exact match: no case folding for dropdown values
         ({"century": 12}, [3]),
         ({"style_id": 3, "country": "France"}, [3]),  # filters combine (AND)
         ({"style_id": 3, "country": "Italy"}, []),  # no match is still 200

@@ -144,13 +144,16 @@ BUILDING_FEATURES = [
 def matches(b: Building, query, style_id, country, century) -> bool:
     """True if the building passes every filter that was given.
 
-    Text is compared with fold(): case and accents are ignored, so "carree"
+    Name search uses fold(): case and accents are ignored, so "carree"
     finds "Maison Carrée". In Postgres: unaccent(lower(name)) LIKE ...
+    Country is an exact match: the value always comes from the /filters
+    dropdown, so it's spelled exactly as stored, and the plain country
+    index can be used. In Postgres: country = 'France'
     """
     return (
         (query is None or fold(query) in fold(b.name))
         and (style_id is None or b.style_id == style_id)
-        and (country is None or fold(b.country) == fold(country))
+        and (country is None or b.country == country)
         and (century is None or century_of(b.year_built) == century)
     )
 
