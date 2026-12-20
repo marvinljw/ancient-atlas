@@ -147,8 +147,23 @@ def matches(b: Building, query, style_id, country, century) -> bool:
     )
 
 
-def search_buildings(query=None, style_id=None, country=None, century=None) -> list[Building]:
-    return [b for b in BUILDINGS if matches(b, query, style_id, country, century)]
+def search_buildings(query=None, style_id=None, country=None, century=None,
+                     limit=24, offset=0) -> list[Building]:
+    """One page of matching buildings, oldest first (id breaks ties).
+
+    SQL: SELECT ... WHERE <filters> ORDER BY year_built, id LIMIT limit OFFSET offset
+    """
+    found = [b for b in BUILDINGS if matches(b, query, style_id, country, century)]
+    found.sort(key=lambda b: (b.year_built, b.id))
+    return found[offset:offset + limit]
+
+
+def count_matching(query=None, style_id=None, country=None, century=None) -> int:
+    """How many buildings match the filters, across all pages.
+
+    SQL: SELECT count(*) FROM buildings WHERE <filters>
+    """
+    return sum(1 for b in BUILDINGS if matches(b, query, style_id, country, century))
 
 
 # --- One building (GET /buildings/{id}) ----------------------------------

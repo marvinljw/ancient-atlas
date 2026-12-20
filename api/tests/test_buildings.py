@@ -12,7 +12,7 @@ from utils.dates import century_of
 
 def ids(response):
     """The building ids in a list response, e.g. [1, 3]."""
-    return [b["id"] for b in response.json()]
+    return [b["id"] for b in response.json()["items"]]
 
 
 # --- GET /buildings ----------------------------------------------------------
@@ -24,7 +24,7 @@ def test_list_returns_all_buildings(client):
 
 
 def test_list_items_have_card_fields(client):
-    building = client.get("/buildings").json()[0]
+    building = client.get("/buildings").json()["items"][0]
 
     for field in ["id", "style_id", "name", "city", "country", "year_built",
                   "latitude", "longitude", "hero_image"]:
@@ -32,14 +32,14 @@ def test_list_items_have_card_fields(client):
 
 
 def test_list_items_leave_out_detail_fields(client):
-    building = client.get("/buildings").json()[0]
+    building = client.get("/buildings").json()["items"][0]
 
     for field in ["history", "architects", "images", "heights", "features"]:
         assert field not in building  # only on GET /buildings/{id}
 
 
 def test_list_hero_image_is_position_0(client):
-    building = client.get("/buildings").json()[0]  # Colosseum has 2 photos
+    building = client.get("/buildings").json()["items"][0]  # Colosseum has 2 photos
 
     assert building["hero_image"]["position"] == 0
     assert building["hero_image"]["building_id"] == building["id"]
@@ -48,7 +48,7 @@ def test_list_hero_image_is_position_0(client):
 def test_list_hero_image_is_null_without_photos(client, monkeypatch):
     monkeypatch.setattr(buildings_repo, "BUILDING_IMAGES", [])  # no photos at all
 
-    assert all(b["hero_image"] is None for b in client.get("/buildings").json())
+    assert all(b["hero_image"] is None for b in client.get("/buildings").json()["items"])
 
 
 @pytest.mark.parametrize(
@@ -72,6 +72,64 @@ def test_list_filters(client, params, expected_ids):
     assert ids(response) == expected_ids
 
 
+def test_list_is_oldest_first(client, monkeypatch):
+    monkeypatch.setattr(buildings_repo, "BUILDINGS", list(reversed(TEST_BUILDINGS)))
+
+    assert ids(client.get("/buildings")) == [1, 2, 3]  # years 80, 1030, 1163
+
+
+@pytest.mark.parametrize(
+    "params, expected_ids",
+    [
+        ({}, [1, 2]),  # page 1 by default
+        ({"page": 2}, [3]),  # last page, only 1 left
+        ({"page": 3}, []),  # past the end: empty page, still 200
+    ],
+)
+def test_list_pages(client, monkeypatch, params, expected_ids):
+    monkeypatch.setattr(buildings_service, "PAGE_SIZE", 2)  # 3 test buildings -> 2 pages
+
+    response = client.get("/buildings", params=params)
+
+    assert response.status_code == 200
+    assert ids(response) == expected_ids
+
+
+def test_list_page_info(client, monkeypatch):
+    monkeypatch.setattr(buildings_service, "PAGE_SIZE", 2)
+
+    body = client.get("/buildings", params={"page": 2}).json()
+
+    assert body["page"] == 2
+    assert body["page_size"] == 2
+    assert body["total"] == 3  # all matches, not just this page
+    assert body["total_pages"] == 2  # 3 buildings / 2 per page, rounded up
+
+
+def test_list_defaults_to_page_1_of_24(client):
+    body = client.get("/buildings").json()
+
+    assert (body["page"], body["page_size"], body["total_pages"]) == (1, 24, 1)
+
+
+def test_list_ignores_page_size_param(client):
+    body = client.get("/buildings", params={"page_size": 2}).json()
+
+    assert body["page_size"] == 24  # the client can't change it
+
+
+def test_list_total_counts_filtered_matches(client):
+    body = client.get("/buildings", params={"query": "notre"}).json()
+
+    assert (body["total"], body["total_pages"]) == (1, 1)
+
+
+def test_list_no_matches_has_zero_pages(client):
+    body = client.get("/buildings", params={"query": "zzz"}).json()
+
+    assert (body["total"], body["total_pages"], body["items"]) == (0, 0, [])
+
+
 # --- GET /buildings: errors --------------------------------------------------
 @pytest.mark.parametrize(
     "params",
@@ -81,6 +139,7 @@ def test_list_filters(client, params, expected_ids):
         {"century": "twelfth"},  # must be a number
         {"century": 0},  # there is no century 0 (1 BC is followed by AD 1)
         {"query": "x" * 101},  # too long (max 100 characters)
+        {"page": 0},  # pages start at 1
     ],
 )
 def test_list_rejects_invalid_filters(client, params):

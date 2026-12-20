@@ -1,13 +1,18 @@
 # Service: business logic for buildings. Controllers call these functions;
 # these call the repository and turn its entities (table rows) into DTOs.
 # No HTTP here (no status codes, no HTTPException): that stays in the controller.
+import math
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from models.dto.building_detail_response import BuildingDetailResponse
+from models.dto.building_list_response import BuildingListResponse
 from models.dto.building_summary_response import BuildingSummaryResponse
 from models.entities.building import Building
 from repositories import buildings as buildings_repo
+
+# Buildings per page on GET /buildings. Fixed by the API, not chosen by the client.
+PAGE_SIZE = 24
 
 # The featured building changes at midnight in this time zone.
 FEATURED_TIMEZONE = ZoneInfo("Asia/Singapore")
@@ -21,9 +26,20 @@ def to_summary(building: Building) -> BuildingSummaryResponse:
     )
 
 
-def list_buildings(query=None, style_id=None, country=None, century=None) -> list[BuildingSummaryResponse]:
-    """Buildings matching the filters, each with only its hero photo (not the full gallery)."""
-    return [to_summary(b) for b in buildings_repo.search_buildings(query, style_id, country, century)]
+def list_buildings(query=None, style_id=None, country=None, century=None,
+                   page=1) -> BuildingListResponse:
+    """One page of matching buildings (hero photo only) plus paging info."""
+    offset = (page - 1) * PAGE_SIZE  # page 1 skips 0, page 2 skips 24, ...
+    found = buildings_repo.search_buildings(query, style_id, country, century,
+                                            limit=PAGE_SIZE, offset=offset)
+    total = buildings_repo.count_matching(query, style_id, country, century)
+    return BuildingListResponse(
+        page=page,
+        page_size=PAGE_SIZE,
+        total=total,
+        total_pages=math.ceil(total / PAGE_SIZE),  # 25 buildings / 24 per page = 2 pages
+        items=[to_summary(b) for b in found],
+    )
 
 
 def today_in_singapore() -> date:

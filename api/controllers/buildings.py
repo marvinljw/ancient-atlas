@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query
 
 from models.dto.building_detail_response import BuildingDetailResponse
+from models.dto.building_list_response import BuildingListResponse
 from models.dto.building_summary_response import BuildingSummaryResponse
 from services import buildings as buildings_service
 
@@ -20,10 +21,11 @@ def list_buildings(
     style_id: Annotated[int | None, Query(ge=1)] = None,
     country: Annotated[str | None, Query(max_length=100)] = None,
     century: Annotated[int | None, Query(ge=-10, le=21)] = None,  # -10 = 10th century BC
-) -> list[BuildingSummaryResponse]:
+    page: Annotated[int, Query(ge=1)] = 1,  # 1 = first page
+) -> BuildingListResponse:
     if century == 0:  # no rule for "not equal to", so check it by hand
         raise HTTPException(status_code=422, detail="century cannot be 0")
-    return buildings_service.list_buildings(query, style_id, country, century)
+    return buildings_service.list_buildings(query, style_id, country, century, page)
 
 
 # Must come BEFORE "/{id}": FastAPI tries routes in order, and "/{id}" would
